@@ -31,7 +31,7 @@ button { font: inherit; cursor: pointer; }
 
 /* Top area */
 .top {
-  position: absolute; top: 0; left: 0; right: 0; z-index: 500;
+  position: absolute; top: 0; left: 0; right: 0; z-index: 520;
   padding: 12px 16px 24px;
   display: flex; flex-direction: column; align-items: center; gap: 10px;
   background: linear-gradient(var(--bg) 55%, transparent);
@@ -55,11 +55,26 @@ button { font: inherit; cursor: pointer; }
 .toggle button[aria-pressed='true'] { background: var(--gold); color: var(--bg); font-weight: 600; }
 
 .search { width: 100%; max-width: 420px; }
+.search-row { display: flex; gap: 8px; }
 .search input {
-  width: 100%; min-height: 44px; padding: 0 16px; border-radius: 999px;
+  flex: 1; min-width: 0; min-height: 44px; padding: 0 16px; border-radius: 999px;
   background: var(--card); border: 1px solid var(--border); color: var(--cream); font: inherit;
 }
 .search input::placeholder { color: var(--muted); }
+.search-go {
+  min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--card);
+  border: 1px solid var(--cream); color: var(--cream); font-weight: 600;
+}
+.search-go:disabled { opacity: 0.6; cursor: default; }
+.search-msg, .search-results { margin: 8px 0 0; background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+.search-msg { padding: 12px 16px; font-size: 14px; }
+.search-results { list-style: none; padding: 0; max-height: 45vh; overflow-y: auto; }
+.search-results li + li { border-top: 1px solid var(--border); }
+.search-results button {
+  width: 100%; min-height: 44px; padding: 8px 16px; display: flex; flex-direction: column; justify-content: center;
+  background: transparent; border: 0; color: var(--cream); text-align: left; font-size: 15px;
+}
+.search-results small { color: var(--muted); font-size: 12px; }
 
 /* Map readability: roads a little brighter, street names much brighter */
 .tiles-base { filter: brightness(1.6) contrast(1.1); }
@@ -70,6 +85,11 @@ button { font: inherit; cursor: pointer; }
 .pin-folklore { width: 22px; height: 22px; margin: 1px; border-radius: 50%; background: var(--teal); border: 2px solid var(--cream); }
 .pin-encounter { width: 18px; height: 18px; margin: 3px; background: var(--red); border: 2px solid var(--cream); transform: rotate(45deg); }
 .pin-legend { border-radius: 50%; border: 3px dashed var(--gold); background: rgba(223, 200, 94, 0.18); }
+
+.pin-draft { width: 22px; height: 22px; margin: 1px; border-radius: 50%; border: 3px solid var(--cream); background: var(--bg); }
+.pin-search { width: 22px; height: 22px; margin: 1px; border-radius: 50%; border: 3px solid var(--ice); background: radial-gradient(circle, var(--ice) 30%, var(--bg) 36%); }
+.leaflet-tooltip { background: var(--card); border: 1px solid var(--border); color: var(--cream); box-shadow: none; }
+.leaflet-tooltip-bottom::before { border-bottom-color: var(--border); }
 
 /* Legend */
 .legend {
@@ -210,6 +230,18 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .btn-report { color: var(--red-text); }
 .btn-report:disabled { opacity: 0.6; cursor: default; }
 .inline-note { color: var(--ice); margin: 12px 0 0; font-size: 14px; }
+
+/* Sign-in sheet */
+.auth-sheet {
+  position: absolute; left: 0; right: 0; bottom: 0; max-height: 90%; overflow-y: auto; z-index: 580;
+  max-width: 640px; margin: 0 auto; padding: 20px 20px 100px;
+  background: var(--card); border: 1px solid var(--border); border-bottom: 0; border-radius: 20px 20px 0 0;
+  animation: sheet-up 0.3s ease-out;
+}
+.auth-sheet .input { background: var(--bg); }
+.auth-sheet .btn-wide { margin: 18px 0 8px; }
+.auth-title { font-family: 'Alfa Slab One', serif; font-weight: 400; font-size: 22px; margin: 6px 40px 6px 0; }
+.btn:disabled { cursor: default; opacity: 0.6; }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }

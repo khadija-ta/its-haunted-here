@@ -23,8 +23,8 @@ A mobile-first website where people discover and share ghost stories, local lege
 1. Story map: pins for the selected city (Ann Arbor / Lahore toggle + place search)
 2. Story types: Local folklore, Personal encounter, Invented legend
 3. Post a story: drop a pin (inside the two cities only), then type, title and story (required); type of place, time of day and "what happened" tags (optional)
-4. Accounts: sign up / log in to post, vote and save; profile lists your stories with Pending / Live / Rejected
-5. Upvote + "This happened to me too" (encounters only)
+4. Accounts: sign up / log in to post, vote and save; profile lists your stories with Pending / Live / Rejected. Sign-up skips the confirmation email so graders can get in quickly.
+5. Upvote + "This happened to me too" (encounters only), one per account
 6. Growing legends (invented legend pins grow with votes + retellings) and hotspots (3+ personal encounters within ~100 m become a glowing zone)
 7. Moderators: one per city; new stories stay hidden until a moderator in that city approves them. Moderators check for real living people's names and private homes.
 8. Report a story: sends it back to that city's moderator queue
@@ -36,8 +36,8 @@ A mobile-first website where people discover and share ghost stories, local lege
 - **Map (home):** small logo at top (tap = back to map), city toggle, search, pins, legend, locate-me button
 - **Story sheet:** slides up over the map (~80% height), never a separate page
 - **Post a story:** one scrolling page
-- **Profile**, **Moderator queue** (Pending + Reported tabs, own city only)
-- **Sign-in sheet:** slides up from the bottom only when someone tries to vote or post. Browsing never needs an account.
+- **Profile**: username, your stories (Pending / Live / Rejected), saved stories, sign out; moderators also see a badge and a link to the **Moderator queue** (Pending + Reported tabs, own city only)
+- **Sign-in sheet:** slides up from the bottom only when someone tries to vote, save or post. Browsing never needs an account. Moderators use the same sign-in; their role is set by hand in Supabase.
 - **Bottom tab bar** on every screen: Map · + (Post) · Profile. No hamburger menu.
 - No pop-ups or modals: use sheets and inline messages ("Sent for review!").
 
@@ -99,3 +99,21 @@ Old tree, Graveyard, Haveli / old house, Historic site, Campus, Restaurant / sho
 ## Content rules
 - Seed stories are written by Khadija. Never copy text from websites. Use clearly marked placeholders until she supplies her own.
 - Stories must not name real living people or point to private homes.
+
+## Commits
+- Never commit or push. When a step works, stop and list which files changed and what each change does. Khadija writes her own commit messages (she is graded on them).
+
+## To-do list (update as items are done)
+Done: map home with dark tiles, story sheet (fake data), post form (temporary memory)
+- [ ] Put the site online (Vercel), CARTO key added there
+- [ ] Supabase: database + sign-up / log-in (no confirmation email) + sign-in sheet
+- [ ] Posting saves for real (status pending); the map shows only approved stories
+- [ ] Moderator queue: approve / reject with reason, own city only (moderator role set by hand)
+- [ ] Upvote, Me too, Save, Report saved for real (one vote per account); reports go back to the queue
+- [ ] Profile: your stories with Pending / Live / Rejected, saved stories, sign out
+- [ ] Growing legends + hotspots from real data
+- [ ] Place search, locate-me, bigger pin tap areas
+- [ ] Replace placeholder stories with Khadija's own seed stories (3 per city)
+- [ ] Privacy checks: visitors can't see unapproved stories; only a city's moderator can approve its stories
+- [ ] README complete (install, keys, run); final check
+- [ ] Stretch: retellings

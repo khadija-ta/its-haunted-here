@@ -19,3 +19,8 @@ export function pinIcon(pin) {
     iconAnchor: [12, 12],
   })
 }
+
+// Temporary marker for a searched place
+export function searchIcon() {
+  return L.divIcon({ className: '', html: '<div class="pin pin-search"></div>', iconSize: [24, 24], iconAnchor: [12, 12] })
+}

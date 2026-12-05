@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import { createDarkMap } from './basemap.js'
-import { pinIcon } from './pins.js'
+import { pinIcon, searchIcon } from './pins.js'
 import { CITIES, PLACEHOLDER_STORIES, STORY_TYPES } from './fakeData.js'
 
-export default function MapView({ cityKey, onSelect }) {
+export default function MapView({ cityKey, onSelect, searchSpot, onMapTap }) {
   const mapEl = useRef(null)
   const map = useRef(null)
   const onSelectRef = useRef(onSelect)
@@ -37,6 +37,22 @@ export default function MapView({ cityKey, onSelect }) {
     const city = CITIES[cityKey]
     map.current?.flyTo(city.center, city.zoom, { duration: 1.2 })
   }, [cityKey])
+
+  // Drop a temporary marker on a searched place and move there.
+  // It goes away when you tap the map, clear the search or switch city.
+  useEffect(() => {
+    const m = map.current
+    if (!m || !searchSpot) return
+    const marker = L.marker(searchSpot.position, { icon: searchIcon(), alt: searchSpot.name, title: searchSpot.name })
+      .bindTooltip(searchSpot.name, { permanent: true, direction: 'bottom', offset: [0, 12] })
+      .addTo(m)
+    m.flyTo(searchSpot.position, 17, { duration: 1.2 })
+    m.on('click', onMapTap)
+    return () => {
+      marker.remove()
+      m.off('click', onMapTap)
+    }
+  }, [searchSpot, onMapTap])
 
   return <div ref={mapEl} className="map" />
 }

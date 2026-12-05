@@ -10,6 +10,18 @@ A mobile-first website for discovering and sharing ghost stories and local legen
 2. Copy the example keys file: `cp .env.example .env`
 3. Open `.env` and replace `your-carto-key-here` with your free CARTO key (`VITE_CARTO_KEY`).
    `.env` is private and is never committed to git.
+4. Accounts (Supabase):
+   - Create a free project at [supabase.com](https://supabase.com).
+   - In **SQL Editor**, paste all of `supabase/setup.sql` and click **Run** (once).
+   - In **Authentication**, open the Email sign-in provider settings and turn **Confirm email** off.
+   - Copy the project URL and the publishable (anon) key into `.env` as `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Never use the secret / service_role key.
+
+   Without these two keys the site still runs, but with no accounts.
+
+## Put it online (Vercel)
+1. At [vercel.com](https://vercel.com), sign in with GitHub, choose **Add New > Project** and import this repository.
+2. Under **Environment Variables**, add the same `VITE_...` names and values as in your `.env`.
+3. Click **Deploy**. After changing a variable, redeploy.
 
 ## Run it
 ```
@@ -21,19 +33,24 @@ If you change `.env`, stop the app (Ctrl+C) and run `npm run dev` again. You nee
 
 ## What works so far
 - **Map:** Ann Arbor / Lahore toggle, one placeholder pin of each story type per city, and a legend.
+- **Place search:** type a place and press Enter or **Search** to see up to 5 places in the selected city (Nominatim, following its [usage policy](https://operations.osmfoundation.org/policies/nominatim/), which forbids search-as-you-type).
 - **Story sheet:** tap a pin to read its story. Upvote, "This happened to me too" (encounters only), Save and Report respond on screen. Lahore stories show Urdu tag labels.
 - **Post a story:** tap **+**, drop a pin inside the city, fill in the form and send it for review. The place name under the map comes from Nominatim (OpenStreetMap).
 
+- **Accounts:** sign up and log in with email. Posting, voting, saving and reporting ask you to log in.
+
 ## Not built yet
-- Database and accounts: nothing is saved, and refreshing the page resets everything. Submitted stories are held as "pending" and do not appear on the map.
-- Profile (shows "Coming soon") and the moderator queue.
-- Place search and the locate-me button (they are there to look at, but do nothing).
+- Saving to the database: stories, votes and reports are still held on screen only, and refreshing resets them. Submitted stories do not appear on the map.
+- Your story list on Profile (shows "Coming soon") and the moderator queue.
+- The locate-me button (it is there to look at, but does nothing).
 - Hotspots (shown in the legend only).
 
 ## Where things are
 - `src/fakeData.js`: cities, tags and the placeholder stories
 - `src/App.jsx`: screens and the bottom tab bar
+- `supabase/setup.sql`: database tables and privacy rules
 - `src/index.css`: colors, fonts and layout
+- `src/nominatim.js`: place search and place names
 
 ## Credits
 Map tiles © CARTO. Map data and place names © OpenStreetMap contributors.

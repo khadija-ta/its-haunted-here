@@ -11,7 +11,7 @@ function FieldError({ id, children }) {
   return <p id={id} className="field-error" role="alert">{children}</p>
 }
 
-export default function PostScreen({ cityKey, onCityChange, onSubmit, onGoMap }) {
+export default function PostScreen({ cityKey, onCityChange, requireUser, onSubmit, onGoMap }) {
   const [form, setForm] = useState(EMPTY)
   const [location, setLocation] = useState(null) // [lat, lon]
   const [place, setPlace] = useState({ status: 'idle', name: null }) // idle | loading | done | failed
@@ -75,6 +75,7 @@ export default function PostScreen({ cityKey, onCityChange, onSubmit, onGoMap })
       target?.focus({ preventScroll: true })
       return
     }
+    if (!requireUser()) return // the form stays filled in while they log in
     onSubmit({
       id: `new-${Date.now()}`,
       status: 'pending',

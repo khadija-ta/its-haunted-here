@@ -1,8 +1,13 @@
 import { useCallback, useState } from 'react'
+import AuthSheet from './AuthSheet.jsx'
 import MapView from './MapView.jsx'
+import PlaceSearch from './PlaceSearch.jsx'
 import PostScreen from './PostScreen.jsx'
+import ProfileScreen from './ProfileScreen.jsx'
 import StorySheet from './StorySheet.jsx'
 import { CITIES, PLACEHOLDER_STORIES } from './fakeData.js'
+import { supabase } from './supabase.js'
+import { useSession } from './useSession.js'
 
 function Logo({ onClick }) {
   return (
@@ -44,18 +49,6 @@ function TabBar({ screen, onGo }) {
   )
 }
 
-function ProfileScreen() {
-  return (
-    <main className="screen">
-      <div className="screen-inner">
-        <h1 className="screen-title">Profile</h1>
-        <p className="coming-soon">Coming soon</p>
-        <p className="hint">Soon you’ll see your stories here, marked Pending, Live or Rejected.</p>
-      </div>
-    </main>
-  )
-}
-
 export default function App() {
   const [cityKey, setCityKey] = useState('ann-arbor')
   const [selectedId, setSelectedId] = useState(null)
@@ -63,12 +56,32 @@ export default function App() {
   // Stories sent for review live here (temporary memory, gone on refresh).
   // They are NOT shown on the map: only approved ("live") stories are.
   const [submissions, setSubmissions] = useState([])
+  const session = useSession()
+  const [authOpen, setAuthOpen] = useState(false)
+  const closeAuth = useCallback(() => setAuthOpen(false), [])
+  // True if the action may go ahead; otherwise opens the sign-in sheet.
+  // (Without Supabase keys there are no accounts, so everything is allowed.)
+  const requireUser = () => {
+    if (!supabase || session) return true
+    setAuthOpen(true)
+    return false
+  }
+  const [searchSpot, setSearchSpot] = useState(null) // temporary marker from search
+  const clearSpot = useCallback(() => setSearchSpot(null), [])
   const goTo = useCallback((next) => {
+    setSearchSpot(null)
+    setAuthOpen(false)
     setSelectedId(null)
     setScreen(next)
   }, [])
   // Fake, on-screen-only reactions (nothing is saved yet)
   const [reactions, setReactions] = useState({})
+  const userId = session?.user.id
+  const [reactionsOwner, setReactionsOwner] = useState(userId)
+  if (reactionsOwner !== userId) {
+    setReactionsOwner(userId)
+    setReactions({})
+  }
   const story = PLACEHOLDER_STORIES.find((s) => s.id === selectedId)
   const closeSheet = useCallback(() => setSelectedId(null), [])
 
@@ -76,21 +89,23 @@ export default function App() {
     <div className="app">
       {screen === 'map' && (
         <>
-          <MapView cityKey={cityKey} onSelect={setSelectedId} />
+          <MapView cityKey={cityKey} onSelect={setSelectedId} searchSpot={searchSpot} onMapTap={clearSpot} />
 
           <header className="top">
             <Logo onClick={closeSheet} />
             <div className="toggle" role="group" aria-label="Choose city">
               {Object.entries(CITIES).map(([key, city]) => (
-                <button key={key} aria-pressed={cityKey === key} onClick={() => setCityKey(key)}>
+                <button key={key} aria-pressed={cityKey === key} onClick={() => { setSearchSpot(null); setCityKey(key) }}>
                   {city.name}
                 </button>
               ))}
             </div>
-            <form className="search" role="search" onSubmit={(e) => e.preventDefault()}>
-              <label htmlFor="place-search" className="sr-only">Search for a place</label>
-              <input id="place-search" type="search" placeholder={`Search a place in ${CITIES[cityKey].name}`} />
-            </form>
+            <PlaceSearch
+              key={cityKey}
+              cityKey={cityKey}
+              onPick={(spot) => { setSelectedId(null); setSearchSpot(spot) }}
+              onClear={() => setSearchSpot(null)}
+            />
           </header>
 
           <Legend />
@@ -102,7 +117,10 @@ export default function App() {
               key={story.id}
               story={story}
               state={reactions[story.id] ?? {}}
-              onChange={(patch) => setReactions((r) => ({ ...r, [story.id]: { ...r[story.id], ...patch } }))}
+              onChange={(patch) => {
+                if (!requireUser()) return
+                setReactions((r) => ({ ...r, [story.id]: { ...r[story.id], ...patch } }))
+              }}
               onClose={closeSheet}
             />
           )}
@@ -113,11 +131,13 @@ export default function App() {
         <PostScreen
           cityKey={cityKey}
           onCityChange={setCityKey}
+          requireUser={requireUser}
           onSubmit={(s) => setSubmissions((list) => [...list, s])}
           onGoMap={() => goTo('map')}
         />
       )}
-      {screen === 'profile' && <ProfileScreen />}
+      {screen === 'profile' && <ProfileScreen session={session} onSignIn={() => setAuthOpen(true)} />}
+      {authOpen && !session && <AuthSheet onClose={closeAuth} />}
 
       <TabBar screen={screen} onGo={goTo} />
     </div>
