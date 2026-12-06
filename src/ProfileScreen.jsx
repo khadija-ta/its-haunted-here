@@ -1,9 +1,10 @@
+import AuthForm from './AuthForm.jsx'
 import CloseButton from './CloseButton.jsx'
 import ProfileLists from './ProfileLists.jsx'
 import { CITIES } from './data.js'
 import { supabase } from './supabase.js'
 
-export default function ProfileScreen({ session, modCity, onSignIn, onOpenQueue, onOpenStory, onPost, onExplore, onClose }) {
+export default function ProfileScreen({ session, modCity, onOpenQueue, onOpenStory, onPost, onExplore, onClose }) {
   return (
     <main className="screen">
       <div className="screen-inner">
@@ -14,8 +15,7 @@ export default function ProfileScreen({ session, modCity, onSignIn, onOpenQueue,
         {!supabase && <p className="hint">Accounts aren’t set up yet.</p>}
         {supabase && !session && (
           <>
-            <p>Log in to see your stories and the places you’ve saved.</p>
-            <button className="btn btn-main" onClick={onSignIn}>Log in or create account</button>
+            <AuthForm idPrefix="profile" intro={<p>Log in or create an account to see your stories and the places you’ve saved.</p>} />
           </>
         )}
         {session && (

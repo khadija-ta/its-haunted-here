@@ -316,8 +316,10 @@ textarea.input { resize: vertical; line-height: 1.5; }
   animation: sheet-up 0.3s ease-out;
 }
 .auth-sheet .input { background: var(--bg); }
-.auth-sheet .btn-wide { margin: 18px 0 8px; }
+.auth-actions { display: flex; gap: 10px; margin: 18px 0 8px; }
+.auth-actions .btn { flex: 1; padding: 0 10px; }
 .auth-title { font-family: 'Alfa Slab One', serif; font-weight: 400; font-size: 22px; margin: 6px 40px 6px 0; }
+.screen .auth-title { margin: 0 0 8px; }
 .btn:disabled { cursor: default; opacity: 0.6; }
 
 @media (prefers-reduced-motion: reduce) {
