@@ -1,6 +1,7 @@
+import { CITIES } from './data.js'
 import { supabase } from './supabase.js'
 
-export default function ProfileScreen({ session, onSignIn }) {
+export default function ProfileScreen({ session, modCity, onSignIn, onOpenQueue }) {
   return (
     <main className="screen">
       <div className="screen-inner">
@@ -15,6 +16,14 @@ export default function ProfileScreen({ session, onSignIn }) {
         {session && (
           <>
             <p>Signed in as <strong>{session.user.user_metadata.display_name ?? 'Anonymous'}</strong></p>
+            {modCity && (
+              <>
+                <p className="mod-badge">Moderator · {CITIES[modCity].name}</p>
+                <p>
+                  <a className="spot-link" href="/" onClick={(e) => { e.preventDefault(); onOpenQueue() }}>Moderator queue →</a>
+                </p>
+              </>
+            )}
             <p className="coming-soon">Coming soon</p>
             <p className="hint">Soon you’ll see your stories here, marked Pending, Live or Rejected.</p>
             <button className="btn btn-outline" onClick={() => supabase.auth.signOut()}>Log out</button>

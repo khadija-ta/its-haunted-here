@@ -1,13 +1,15 @@
 import { useCallback, useState } from 'react'
 import AuthSheet from './AuthSheet.jsx'
 import MapView from './MapView.jsx'
+import ModeratorQueue from './ModeratorQueue.jsx'
 import PlaceSearch from './PlaceSearch.jsx'
 import PostScreen from './PostScreen.jsx'
 import ProfileScreen from './ProfileScreen.jsx'
 import StorySheet from './StorySheet.jsx'
 import { CITIES } from './data.js'
-import { createStory } from './stories.js'
+import { createStory, reportStory } from './stories.js'
 import { supabase } from './supabase.js'
+import { useModerator } from './useModerator.js'
 import { useSession } from './useSession.js'
 import { useStories } from './useStories.js'
 
@@ -32,7 +34,8 @@ function Legend() {
   )
 }
 
-function TabBar({ screen, onGo }) {
+function TabBar({ screen: current, onGo }) {
+  const screen = current === 'queue' ? 'profile' : current // the queue lives under Profile
   return (
     <nav className="tabbar" aria-label="Main">
       <button className={`tab ${screen === 'map' ? 'tab-active' : ''}`} aria-current={screen === 'map' ? 'page' : undefined} onClick={() => onGo('map')}>
@@ -54,7 +57,7 @@ function TabBar({ screen, onGo }) {
 export default function App() {
   const [cityKey, setCityKey] = useState('ann-arbor')
   const [selectedId, setSelectedId] = useState(null)
-  const [screen, setScreen] = useState('map') // 'map' | 'post' | 'profile'
+  const [screen, setScreen] = useState('map') // 'map' | 'post' | 'profile' | 'queue'
   const { stories, status: storyStatus, retry } = useStories(screen === 'map')
   const session = useSession()
   const [authOpen, setAuthOpen] = useState(false)
@@ -82,9 +85,21 @@ export default function App() {
     setReactionsOwner(userId)
     setReactions({})
   }
+  const modCity = useModerator(userId, screen)
   const story = stories.find((s) => s.id === selectedId)
   const cityIsEmpty = !stories.some((s) => s.city === cityKey)
   const closeSheet = useCallback(() => setSelectedId(null), [])
+
+  const patchReaction = (id, patch) => setReactions((r) => ({ ...r, [id]: { ...r[id], ...patch } }))
+  const report = async (id) => {
+    if (!requireUser()) return
+    patchReaction(id, { reported: true, reportFailed: false })
+    try {
+      await reportStory(id)
+    } catch {
+      patchReaction(id, { reported: false, reportFailed: true })
+    }
+  }
 
   return (
     <div className="app">
@@ -128,8 +143,9 @@ export default function App() {
               state={reactions[story.id] ?? {}}
               onChange={(patch) => {
                 if (!requireUser()) return
-                setReactions((r) => ({ ...r, [story.id]: { ...r[story.id], ...patch } }))
+                patchReaction(story.id, patch)
               }}
+              onReport={() => report(story.id)}
               onClose={closeSheet}
             />
           )}
@@ -145,7 +161,10 @@ export default function App() {
           onGoMap={() => goTo('map')}
         />
       )}
-      {screen === 'profile' && <ProfileScreen session={session} onSignIn={() => setAuthOpen(true)} />}
+      {(screen === 'profile' || (screen === 'queue' && !modCity)) && (
+        <ProfileScreen session={session} modCity={modCity} onSignIn={() => setAuthOpen(true)} onOpenQueue={() => goTo('queue')} />
+      )}
+      {screen === 'queue' && modCity && <ModeratorQueue city={modCity} onBack={() => goTo('profile')} />}
       {authOpen && !session && <AuthSheet onClose={closeAuth} />}
 
       <TabBar screen={screen} onGo={goTo} />

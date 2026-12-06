@@ -232,6 +232,15 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .btn-report:disabled { opacity: 0.6; cursor: default; }
 .inline-note { color: var(--ice); margin: 12px 0 0; font-size: 14px; }
 
+/* Moderator queue */
+.mod-badge { display: inline-block; margin: 0 0 4px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--ice); background: rgba(168, 210, 232, 0.14); border: 1px solid var(--ice); }
+.spot-link { display: inline-flex; align-items: center; min-height: 44px; }
+.back { padding-left: 0; }
+.queue-card { margin-top: 16px; padding: 16px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow-wrap: anywhere; }
+.queue-card .input { background: var(--bg); }
+.queue-card .story-text { white-space: pre-wrap; }
+.report-count { color: var(--red-text); font-weight: 600; font-size: 14px; margin: 10px 0 0; }
+
 /* Sign-in sheet */
 .auth-sheet {
   position: absolute; left: 0; right: 0; bottom: 0; max-height: 90%; overflow-y: auto; z-index: 580;

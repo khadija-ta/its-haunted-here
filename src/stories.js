@@ -2,8 +2,11 @@ import { supabase } from './supabase.js'
 
 const NOT_SET_UP = 'The database isn’t set up yet.'
 
+export const STORY_COLUMNS =
+  'id, city, type, title, body, lat, lon, place_name, place_type, time_of_day, tags, created_at, profiles!author_id(display_name)'
+
 // Database row -> the shape the map and story sheet use
-function toStory(row) {
+export function toStory(row) {
   return {
     id: row.id,
     city: row.city,
@@ -28,7 +31,7 @@ export async function fetchLiveStories() {
   if (!supabase) throw new Error(NOT_SET_UP)
   const { data, error } = await supabase
     .from('stories')
-    .select('id, city, type, title, body, lat, lon, place_name, place_type, time_of_day, tags, created_at, profiles(display_name)')
+    .select(STORY_COLUMNS)
     .eq('status', 'live')
     .order('created_at')
   if (error) throw error
@@ -51,4 +54,11 @@ export async function createStory(s) {
     tags: s.tags,
   })
   if (error) throw error
+}
+
+// Sends a live story to its city's moderator.
+export async function reportStory(storyId) {
+  if (!supabase) throw new Error(NOT_SET_UP)
+  const { error } = await supabase.from('reports').insert({ story_id: storyId })
+  if (error && error.code !== '23505') throw error // 23505 = you already reported it
 }
