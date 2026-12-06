@@ -13,10 +13,10 @@ A mobile-first website for discovering and sharing ghost stories and local legen
 4. Accounts (Supabase):
    - Create a free project at [supabase.com](https://supabase.com).
    - In **SQL Editor**, paste all of `supabase/setup.sql` and click **Run** (once).
-   - In a new query, paste all of `supabase/seed-placeholders.sql` and click **Run** to add the placeholder stories.
    - In a new query, paste all of `supabase/step4-moderation.sql` and click **Run** (moderator queue and reports).
    - In a new query, paste all of `supabase/step5-reactions.sql` and click **Run** (votes, saves and report reasons).
    - In a new query, paste all of `supabase/step6-delete.sql` and click **Run** (lets people delete their own stories).
+   - In a new query, paste all of `supabase/seed-stories.sql` and click **Run**. This adds the 20 seed stories (9 Ann Arbor, 11 Lahore) and their source links. Run it before opening the site: the site now reads the new `place_in_title`, `source_label` and `source_url` columns it creates. It is safe to run again (it replaces the seed stories, never people's own stories).
    - In **Authentication**, open the Email sign-in provider settings and turn **Confirm email** off.
    - Copy the project URL and the publishable (anon) key into `.env` as `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Never use the secret / service_role key.
 
@@ -65,11 +65,11 @@ If you change `.env`, stop the app (Ctrl+C) and run `npm run dev` again. You nee
 - `src/stories.js`: reading and saving stories
 - `src/App.jsx`: screens and the bottom tab bar
 - `supabase/setup.sql`: database tables and privacy rules
-- `supabase/seed-placeholders.sql`: placeholder stories
+- `supabase/seed-stories.sql`: the 20 seed stories, plus the optional source fields
 - `supabase/step4-moderation.sql`: moderator rules and reports
 - `supabase/step5-reactions.sql`: votes, saves and report reasons
 - `supabase/step6-delete.sql`: people can delete only their own stories
-- `supabase/test-hotspot.sql`: 3 placeholder encounters to try the hotspot glow (delete them later)
+- `seed-stories.md`: the seed stories as written, with notes (the site reads `supabase/seed-stories.sql`, not this file)
 - `src/hotspots.js`: finds the hotspots
 - `src/index.css`: colors, fonts and layout
 - `src/nominatim.js`: place search and place names

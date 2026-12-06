@@ -3,7 +3,7 @@ import { supabase } from './supabase.js'
 const NOT_SET_UP = 'The database isn’t set up yet.'
 
 export const STORY_COLUMNS =
-  'id, city, type, title, body, lat, lon, place_name, place_type, time_of_day, tags, created_at, upvote_count, metoo_count, profiles!author_id(display_name)'
+  'id, city, type, title, body, lat, lon, place_name, place_type, time_of_day, tags, created_at, upvote_count, metoo_count, place_in_title, source_label, source_url, profiles!author_id(display_name)'
 
 // Database row -> the shape the map and story sheet use
 export function toStory(row) {
@@ -15,10 +15,14 @@ export function toStory(row) {
     text: row.body,
     position: [row.lat, row.lon],
     place: row.place_name,
+    placeInTitle: row.place_in_title,
     placeType: row.place_type,
     timeOfDay: row.time_of_day,
     tags: row.tags ?? [],
-    author: row.profiles?.display_name ?? 'Anonymous',
+    // Stories with no account behind them are the seed stories
+    author: row.profiles?.display_name ?? 'It’s Haunted Here',
+    sourceLabel: row.source_label,
+    sourceUrl: row.source_url,
     date: new Date(row.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
     votes: row.upvote_count,
     meToo: row.metoo_count,

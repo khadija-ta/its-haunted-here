@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import CloseButton from './CloseButton.jsx'
 import ReportForm from './ReportForm.jsx'
-import { StoryBody, StoryTitle } from './StoryParts.jsx'
+import { SourceLine, StoryBody, StoryTitle } from './StoryParts.jsx'
 import { STORY_TYPES } from './data.js'
 
 export default function StorySheet({ story, state, requireUser, onToggle, onReport, onClose }) {
@@ -103,6 +103,7 @@ export default function StorySheet({ story, state, requireUser, onToggle, onRepo
         {reporting && !state.reported && <ReportForm onSend={onReport} onCancel={() => setReporting(false)} />}
         {state.justReported && <p className="inline-note" role="status">Sent for review!</p>}
         {state.error && <p className="field-error" role="alert">{state.error}</p>}
+        <SourceLine story={story} />
       </div>
     </section>
   )

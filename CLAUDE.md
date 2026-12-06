@@ -2,11 +2,8 @@
 
 A mobile-first website where people discover and share ghost stories, local legends and personal paranormal encounters pinned to real places in **Ann Arbor** and **Lahore**. Final project for SI 535 (vibe coding class, University of Michigan). Due early December 2026.
 
-## About the person you're working with
-- Khadija is a UX student with **no computer science background**.
-- Explain what you're doing in plain language, one short paragraph at most. No jargon without a one-line explanation.
-- When she needs to do something herself (sign up for a service, paste a key, run a command), give **2–3 steps at a time**.
-- Build in small, working steps. After each step, tell her how to see it running.
+## Creator
+- Khadija Tahir is a UX Research and Design student at the University of Michigan, School of Information.
 
 ## Tech stack
 - React + Vite (JavaScript, not TypeScript)
@@ -97,25 +94,8 @@ Old tree, Graveyard, Haveli / old house, Historic site, Campus, Restaurant / sho
 - Keep animations subtle and turn them off with `prefers-reduced-motion`.
 
 ## Content rules
-- Seed stories are written by Khadija. Never copy text from websites. Use clearly marked placeholders until she supplies her own.
+- Seed stories are written by Khadija (see `seed-stories.md`, loaded by `supabase/seed-stories.sql`). Never copy text from websites. Each seed story has an optional "Source" line; `source_note` in that file is for Khadija only and is never shown or stored in the database.
 - Stories must not name real living people or point to private homes.
 
 ## Commits
 - Never commit or push. When a step works, stop and list which files changed and what each change does. Khadija writes her own commit messages (she is graded on them).
-
-## To-do list (update as items are done)
-Done: map home with dark tiles, story sheet (fake data), post form (temporary memory)
-- [x] Put the site online (Vercel), CARTO key added there
-- [x] Supabase: database + sign-up / log-in (no confirmation email) + sign-in sheet
-- [x] Posting saves for real (status pending); the map shows only approved stories
-- [x] Moderator queue: approve / reject with reason, own city only (moderator role set by hand)
-- [x] Upvote, Me too, Save, Report saved for real (one vote per account); reports go back to the queue
-- [x] Profile: your stories with Pending / Live / Rejected, saved stories, sign out
-- [x] Growing legends + hotspots from real data
-- [x] Place search, locate-me
-- [x] Bigger pin tap areas (44px)
-- [x] Tester feedback round: close X + swipe-down on sheets; hold map (double-click on laptop) to start a story; Post map shows faded live pins; delete your own stories (run `supabase/step6-delete.sql`)
-- [ ] Replace placeholder stories with Khadija's own seed stories (3 per city)
-- [x] Privacy checks: visitors can't see unapproved stories; only a city's moderator can approve its stories (re-check after step 6: only authors can delete)
-- [ ] README complete (install, keys, run); final check
-- [ ] Stretch: retellings

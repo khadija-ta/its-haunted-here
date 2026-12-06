@@ -2,7 +2,8 @@ import { TAGS } from './data.js'
 
 // Title with the place name in red Creepster, when the title mentions it
 export function StoryTitle({ story, as: Heading = 'h1' }) {
-  const spot = story.place?.split(',')[0]
+  // Seed stories say exactly which part to highlight; for other stories we look for the place name
+  const spot = story.placeInTitle || story.place?.split(',')[0]
   const at = spot ? story.title.toLowerCase().indexOf(spot.toLowerCase()) : -1
   return (
     <Heading className="story-title">
@@ -43,5 +44,19 @@ export function StoryBody({ story }) {
       <p className="story-text">{story.text}</p>
       <p className="meta">{story.author} · {story.date}</p>
     </>
+  )
+}
+
+// "Source: …" line at the bottom of a seed story. A link when there's a web address,
+// plain grey text when there isn't. (Stories posted on the site have no source.)
+export function SourceLine({ story }) {
+  if (!story.sourceLabel) return null
+  if (!/^https?:\/\//.test(story.sourceUrl ?? '')) return <p className="source">Source: {story.sourceLabel}</p>
+  return (
+    <p className="source">
+      <a className="source-link" href={story.sourceUrl} target="_blank" rel="noopener noreferrer">
+        Source: {story.sourceLabel}<span className="sr-only"> (opens in a new tab)</span>
+      </a>
+    </p>
   )
 }

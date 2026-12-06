@@ -259,6 +259,9 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .btn-link { color: var(--ice); }
 .btn-report { color: var(--red-text); }
 .btn-report:disabled { opacity: 0.6; cursor: default; }
+.source { margin: 18px 0 0; padding-top: 6px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+.source:not(:has(a)) { padding: 10px 0; }
+.source-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--ice); text-decoration: underline; text-underline-offset: 3px; }
 .inline-note { color: var(--ice); margin: 12px 0 0; font-size: 14px; }
 
 /* Moderator queue */
