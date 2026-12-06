@@ -55,3 +55,12 @@ export async function createStory(s) {
   })
   if (error) throw error
 }
+
+// Deletes one of your own stories. The database only allows this for the author;
+// we also ask for the deleted row back, so "nothing was deleted" shows up as an error.
+export async function deleteStory(id) {
+  if (!supabase) throw new Error(NOT_SET_UP)
+  const { data, error } = await supabase.from('stories').delete().eq('id', id).select('id')
+  if (error) throw error
+  if (!data?.length) throw new Error('That story couldn’t be deleted.')
+}

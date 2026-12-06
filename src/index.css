@@ -287,6 +287,15 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .card-badges { display: flex; flex-wrap: wrap; gap: 8px; }
 .card-body .story-title { display: block; font-size: 18px; margin: 10px 0 4px; }
 .card-body .story-place { font-size: 24px; }
+.story-card { position: relative; }
+.story-card:has(.card-menu-btn) .card-body { padding-right: 56px; }
+.card-menu-btn { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; display: grid; place-items: center; background: transparent; border: 0; border-radius: 50%; color: var(--cream); }
+.card-menu-btn svg { width: 22px; height: 22px; fill: currentColor; }
+.card-menu { position: absolute; top: 48px; right: 8px; z-index: 2; padding: 4px; background: var(--bg); border: 1px solid var(--border); border-radius: 14px; }
+.card-confirm { margin: 0 16px 14px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 14px; }
+.card-confirm p { margin: 0 0 4px; }
+.btn-delete { border-color: var(--red-text); color: var(--red-text); }
+.btn:disabled { opacity: 0.6; cursor: default; }
 .card-meta { color: var(--muted); font-size: 13px; }
 .card-open { color: var(--ice); font-size: 14px; margin-top: 8px; }
 .card-reason { margin: 0 16px 14px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 14px; }
