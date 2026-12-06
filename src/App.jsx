@@ -47,7 +47,9 @@ function TabBar({ screen: current, onGo }) {
       <button
         className={`tab-plus ${screen === 'post' ? 'tab-plus-active' : ''}`}
         aria-label="Post a story" aria-current={screen === 'post' ? 'page' : undefined} onClick={() => onGo('post')}
-      >+</button>
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" /></svg>
+      </button>
       <button className={`tab ${screen === 'profile' ? 'tab-active' : ''}`} aria-current={screen === 'profile' ? 'page' : undefined} onClick={() => onGo('profile')}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>
         Profile
