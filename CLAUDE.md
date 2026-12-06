@@ -105,15 +105,17 @@ Old tree, Graveyard, Haveli / old house, Historic site, Campus, Restaurant / sho
 
 ## To-do list (update as items are done)
 Done: map home with dark tiles, story sheet (fake data), post form (temporary memory)
-- [ ] Put the site online (Vercel), CARTO key added there
-- [ ] Supabase: database + sign-up / log-in (no confirmation email) + sign-in sheet
-- [ ] Posting saves for real (status pending); the map shows only approved stories
-- [ ] Moderator queue: approve / reject with reason, own city only (moderator role set by hand)
-- [ ] Upvote, Me too, Save, Report saved for real (one vote per account); reports go back to the queue
-- [ ] Profile: your stories with Pending / Live / Rejected, saved stories, sign out
-- [ ] Growing legends + hotspots from real data
-- [ ] Place search, locate-me, bigger pin tap areas
+- [x] Put the site online (Vercel), CARTO key added there
+- [x] Supabase: database + sign-up / log-in (no confirmation email) + sign-in sheet
+- [x] Posting saves for real (status pending); the map shows only approved stories
+- [x] Moderator queue: approve / reject with reason, own city only (moderator role set by hand)
+- [x] Upvote, Me too, Save, Report saved for real (one vote per account); reports go back to the queue
+- [x] Profile: your stories with Pending / Live / Rejected, saved stories, sign out
+- [x] Growing legends + hotspots from real data
+- [x] Place search, locate-me
+- [ ] Bigger pin tap areas (44px)
+- [x] Tester feedback round: close X + swipe-down on sheets; hold map (double-click on laptop) to start a story; Post map shows faded live pins; delete your own stories (run `supabase/step6-delete.sql`)
 - [ ] Replace placeholder stories with Khadija's own seed stories (3 per city)
-- [ ] Privacy checks: visitors can't see unapproved stories; only a city's moderator can approve its stories
+- [x] Privacy checks: visitors can't see unapproved stories; only a city's moderator can approve its stories (re-check after step 6: only authors can delete)
 - [ ] README complete (install, keys, run); final check
 - [ ] Stretch: retellings

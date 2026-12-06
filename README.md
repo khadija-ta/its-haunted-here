@@ -16,6 +16,7 @@ A mobile-first website for discovering and sharing ghost stories and local legen
    - In a new query, paste all of `supabase/seed-placeholders.sql` and click **Run** to add the placeholder stories.
    - In a new query, paste all of `supabase/step4-moderation.sql` and click **Run** (moderator queue and reports).
    - In a new query, paste all of `supabase/step5-reactions.sql` and click **Run** (votes, saves and report reasons).
+   - In a new query, paste all of `supabase/step6-delete.sql` and click **Run** (lets people delete their own stories).
    - In **Authentication**, open the Email sign-in provider settings and turn **Confirm email** off.
    - Copy the project URL and the publishable (anon) key into `.env` as `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Never use the secret / service_role key.
 
@@ -52,7 +53,7 @@ If you change `.env`, stop the app (Ctrl+C) and run `npm run dev` again. You nee
 
 - **Moderator queue:** each city's moderator approves or rejects (with a reason) pending and reported stories. Reported stories stay on the map until the moderator decides.
 - **Reactions:** upvote and "This happened to me too" (encounters only) count once per account and can be undone. Save keeps a private list. Report asks for a reason, once per person per story.
-- **Profile:** your stories marked Pending, Live or Rejected (with the moderator's reason), your saved stories, and sign out. Tap a live or saved story to open it on the map.
+- **Profile:** your stories marked Pending, Live or Rejected (with the moderator's reason), your saved stories, and sign out. Tap a live or saved story to open it on the map. The three-dot menu on each of your stories has **Delete**, with an inline “Yes, delete / Keep it” confirmation. You can only delete your own stories, and the database enforces that too.
 - **Locate me:** the target button asks for your location only when tapped, moves the map there with a pulsing dot and switches city if you're in Ann Arbor or Lahore. It needs the site to be on https (or localhost).
 - **Hotspots:** 3 or more approved personal encounters within about 100 m glow red on the map. Tap the glow to zoom in. The map checks for new approvals every minute.
 - **Accounts:** sign up and log in with email. Posting, voting, saving and reporting ask you to log in.
@@ -67,6 +68,7 @@ If you change `.env`, stop the app (Ctrl+C) and run `npm run dev` again. You nee
 - `supabase/seed-placeholders.sql`: placeholder stories
 - `supabase/step4-moderation.sql`: moderator rules and reports
 - `supabase/step5-reactions.sql`: votes, saves and report reasons
+- `supabase/step6-delete.sql`: people can delete only their own stories
 - `supabase/test-hotspot.sql`: 3 placeholder encounters to try the hotspot glow (delete them later)
 - `src/hotspots.js`: finds the hotspots
 - `src/index.css`: colors, fonts and layout

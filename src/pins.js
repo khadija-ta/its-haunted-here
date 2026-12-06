@@ -1,22 +1,27 @@
 import L from 'leaflet'
 
+// Every pin sits in a box of at least 44×44 px (the minimum comfortable tap size),
+// with the visible shape centered inside it, so small pins are still easy to tap.
+const TAP = 44
+
 // Pin look: shape + color, never color alone (styles live in index.css)
 export function pinIcon(pin) {
   if (pin.type === 'legend') {
     // Gold dashed circle that grows with votes + retellings
     const size = Math.min(26 + ((pin.votes ?? 0) + (pin.retellings ?? 0) * 3) * 0.7, 72)
+    const box = Math.max(size, TAP)
     return L.divIcon({
-      className: '',
+      className: 'pin-hit',
       html: `<div class="pin pin-legend" style="width:${size}px;height:${size}px"></div>`,
-      iconSize: [size, size],
-      iconAnchor: [size / 2, size / 2],
+      iconSize: [box, box],
+      iconAnchor: [box / 2, box / 2],
     })
   }
   return L.divIcon({
-    className: '',
+    className: 'pin-hit',
     html: `<div class="pin pin-${pin.type ?? 'draft'}"></div>`,
-    iconSize: [24, 24],
-    iconAnchor: [12, 12],
+    iconSize: [TAP, TAP],
+    iconAnchor: [TAP / 2, TAP / 2],
   })
 }
 
