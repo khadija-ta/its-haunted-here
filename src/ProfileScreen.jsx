@@ -1,7 +1,8 @@
+import ProfileLists from './ProfileLists.jsx'
 import { CITIES } from './data.js'
 import { supabase } from './supabase.js'
 
-export default function ProfileScreen({ session, modCity, onSignIn, onOpenQueue }) {
+export default function ProfileScreen({ session, modCity, onSignIn, onOpenQueue, onOpenStory, onPost, onExplore }) {
   return (
     <main className="screen">
       <div className="screen-inner">
@@ -9,13 +10,16 @@ export default function ProfileScreen({ session, modCity, onSignIn, onOpenQueue 
         {!supabase && <p className="hint">Accounts aren’t set up yet.</p>}
         {supabase && !session && (
           <>
-            <p className="hint">Log in to see your profile.</p>
+            <p>Log in to see your stories and the places you’ve saved.</p>
             <button className="btn btn-main" onClick={onSignIn}>Log in or create account</button>
           </>
         )}
         {session && (
           <>
-            <p>Signed in as <strong>{session.user.user_metadata.display_name ?? 'Anonymous'}</strong></p>
+            <div className="profile-head">
+              <p className="profile-name">{session.user.user_metadata.display_name ?? 'Anonymous'}</p>
+              <button className="btn btn-outline" onClick={() => supabase.auth.signOut()}>Sign out</button>
+            </div>
             {modCity && (
               <>
                 <p className="mod-badge">Moderator · {CITIES[modCity].name}</p>
@@ -24,9 +28,8 @@ export default function ProfileScreen({ session, modCity, onSignIn, onOpenQueue 
                 </p>
               </>
             )}
-            <p className="coming-soon">Coming soon</p>
-            <p className="hint">Soon you’ll see your stories here, marked Pending, Live or Rejected.</p>
-            <button className="btn btn-outline" onClick={() => supabase.auth.signOut()}>Log out</button>
+            {/* key: a different account starts with a fresh, empty list */}
+            <ProfileLists key={session.user.id} userId={session.user.id} onOpenStory={onOpenStory} onPost={onPost} onExplore={onExplore} />
           </>
         )}
       </div>

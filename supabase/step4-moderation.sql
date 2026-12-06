@@ -1,6 +1,6 @@
 -- Step 4: moderator queue and reports.
 -- Run AFTER setup.sql: Supabase dashboard > SQL Editor > New query > paste > Run.
--- Safe to run again.
+-- Safe to run again, but run step5-reactions.sql again afterwards.
 
 alter table public.stories add column if not exists reject_reason text;
 

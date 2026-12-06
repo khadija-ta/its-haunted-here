@@ -241,6 +241,32 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .queue-card .story-text { white-space: pre-wrap; }
 .report-count { color: var(--red-text); font-weight: 600; font-size: 14px; margin: 10px 0 0; }
 
+.report-reasons { margin: 6px 0 0; padding-left: 18px; font-size: 14px; }
+.report-form { margin-top: 8px; }
+.report-form .input { background: var(--bg); }
+.report-form .actions { margin-top: 10px; }
+.btn-link[aria-pressed='true'] { border-color: var(--ice); }
+
+/* Profile */
+.profile-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.profile-name { margin: 0; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+.profile-head .btn { flex: none; }
+.profile-section { margin-top: 32px; }
+.section-title { font-family: 'Alfa Slab One', serif; font-weight: 400; font-size: 20px; color: var(--cream); margin: 0 0 12px; }
+.card-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.story-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow-wrap: anywhere; }
+.card-body { display: flex; flex-direction: column; align-items: flex-start; width: 100%; padding: 14px 16px; background: transparent; border: 0; border-radius: 16px; color: var(--cream); text-align: left; }
+.card-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.card-body .story-title { display: block; font-size: 18px; margin: 10px 0 4px; }
+.card-body .story-place { font-size: 24px; }
+.card-meta { color: var(--muted); font-size: 13px; }
+.card-open { color: var(--ice); font-size: 14px; margin-top: 8px; }
+.card-reason { margin: 0 16px 14px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 14px; }
+.status { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid; }
+.status-pending { color: var(--ice); border-color: var(--ice); border-style: dashed; }
+.status-live { color: var(--bg); background: var(--cream); border-color: var(--cream); }
+.status-rejected { color: var(--red-text); border-color: var(--red-text); }
+
 /* Sign-in sheet */
 .auth-sheet {
   position: absolute; left: 0; right: 0; bottom: 0; max-height: 90%; overflow-y: auto; z-index: 580;

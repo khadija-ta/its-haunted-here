@@ -3,7 +3,7 @@ import { supabase } from './supabase.js'
 const NOT_SET_UP = 'The database isn’t set up yet.'
 
 export const STORY_COLUMNS =
-  'id, city, type, title, body, lat, lon, place_name, place_type, time_of_day, tags, created_at, profiles!author_id(display_name)'
+  'id, city, type, title, body, lat, lon, place_name, place_type, time_of_day, tags, created_at, upvote_count, metoo_count, profiles!author_id(display_name)'
 
 // Database row -> the shape the map and story sheet use
 export function toStory(row) {
@@ -20,8 +20,8 @@ export function toStory(row) {
     tags: row.tags ?? [],
     author: row.profiles?.display_name ?? 'Anonymous',
     date: new Date(row.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
-    votes: 0, // real counts arrive with voting (step 5)
-    meToo: 0,
+    votes: row.upvote_count,
+    meToo: row.metoo_count,
   }
 }
 
@@ -54,11 +54,4 @@ export async function createStory(s) {
     tags: s.tags,
   })
   if (error) throw error
-}
-
-// Sends a live story to its city's moderator.
-export async function reportStory(storyId) {
-  if (!supabase) throw new Error(NOT_SET_UP)
-  const { error } = await supabase.from('reports').insert({ story_id: storyId })
-  if (error && error.code !== '23505') throw error // 23505 = you already reported it
 }

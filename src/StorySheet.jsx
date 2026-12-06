@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import ReportForm from './ReportForm.jsx'
 import { StoryBody, StoryTitle } from './StoryParts.jsx'
 import { STORY_TYPES } from './data.js'
 
-export default function StorySheet({ story, state, onChange, onReport, onClose }) {
+export default function StorySheet({ story, state, requireUser, onToggle, onReport, onClose }) {
+  const [reporting, setReporting] = useState(false)
   const closeBtn = useRef(null)
   const [dragY, setDragY] = useState(0)
   const [dragging, setDragging] = useState(false)
@@ -30,8 +32,6 @@ export default function StorySheet({ story, state, onChange, onReport, onClose }
   }
 
   const isEncounter = story.type === 'encounter'
-  const votes = story.votes + (state.upvoted ? 1 : 0)
-  const meToo = story.meToo + (state.meToo ? 1 : 0)
 
   return (
     <section
@@ -60,27 +60,24 @@ export default function StorySheet({ story, state, onChange, onReport, onClose }
         <StoryBody story={story} />
 
         <div className="actions">
-          <button className="btn btn-main" aria-pressed={state.upvoted} onClick={() => onChange({ upvoted: !state.upvoted })}>
-            ▲ {state.upvoted ? 'Upvoted' : 'Upvote'} · {votes}
+          <button className="btn btn-main" aria-pressed={!!state.upvoted} disabled={state.loading} onClick={() => onToggle('upvoted')}>
+            ▲ {state.upvoted ? 'Upvoted' : 'Upvote'} · {story.votes}
           </button>
           {isEncounter && (
-            <button className="btn btn-outline" aria-pressed={state.meToo} onClick={() => onChange({ meToo: !state.meToo })}>
-              This happened to me too · {meToo}
+            <button className="btn btn-outline" aria-pressed={!!state.meToo} disabled={state.loading} onClick={() => onToggle('meToo')}>
+              This happened to me too · {story.meToo}
             </button>
           )}
-          <button className="btn btn-link" aria-pressed={state.saved} onClick={() => onChange({ saved: !state.saved })}>
+          <button className="btn btn-link" aria-pressed={!!state.saved} disabled={state.loading} onClick={() => onToggle('saved')}>
             {state.saved ? 'Saved' : 'Save'}
           </button>
-          <button className="btn btn-report" disabled={state.reported} onClick={onReport}>
-            Report
+          <button className="btn btn-report" disabled={state.loading || state.reported || reporting} onClick={() => requireUser() && setReporting(true)}>
+            {state.reported ? 'Reported' : 'Report'}
           </button>
         </div>
-        {state.reported && (
-          <p className="inline-note" role="status">Sent for review!</p>
-        )}
-        {state.reportFailed && (
-          <p className="field-error" role="alert">Your report wasn’t sent. Please try again.</p>
-        )}
+        {reporting && !state.reported && <ReportForm onSend={onReport} onCancel={() => setReporting(false)} />}
+        {state.justReported && <p className="inline-note" role="status">Sent for review!</p>}
+        {state.error && <p className="field-error" role="alert">{state.error}</p>}
       </div>
     </section>
   )

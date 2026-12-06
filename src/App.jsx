@@ -7,9 +7,10 @@ import PostScreen from './PostScreen.jsx'
 import ProfileScreen from './ProfileScreen.jsx'
 import StorySheet from './StorySheet.jsx'
 import { CITIES } from './data.js'
-import { createStory, reportStory } from './stories.js'
+import { createStory } from './stories.js'
 import { supabase } from './supabase.js'
 import { useModerator } from './useModerator.js'
+import { useReactions } from './useReactions.js'
 import { useSession } from './useSession.js'
 import { useStories } from './useStories.js'
 
@@ -58,7 +59,7 @@ export default function App() {
   const [cityKey, setCityKey] = useState('ann-arbor')
   const [selectedId, setSelectedId] = useState(null)
   const [screen, setScreen] = useState('map') // 'map' | 'post' | 'profile' | 'queue'
-  const { stories, status: storyStatus, retry } = useStories(screen === 'map')
+  const { stories, status: storyStatus, retry, updateStory } = useStories(screen === 'map')
   const session = useSession()
   const [authOpen, setAuthOpen] = useState(false)
   const closeAuth = useCallback(() => setAuthOpen(false), [])
@@ -71,47 +72,38 @@ export default function App() {
   }
   const [searchSpot, setSearchSpot] = useState(null) // temporary marker from search
   const clearSpot = useCallback(() => setSearchSpot(null), [])
+  const [focus, setFocus] = useState(null) // where the map should open, e.g. from Profile
   const goTo = useCallback((next) => {
+    setFocus(null)
     setSearchSpot(null)
     setAuthOpen(false)
     setSelectedId(null)
     setScreen(next)
   }, [])
-  // On-screen-only reactions (saving them is step 5)
-  const [reactions, setReactions] = useState({})
   const userId = session?.user.id
-  const [reactionsOwner, setReactionsOwner] = useState(userId)
-  if (reactionsOwner !== userId) {
-    setReactionsOwner(userId)
-    setReactions({})
-  }
+  const reactions = useReactions(userId, screen, updateStory)
   const modCity = useModerator(userId, screen)
   const story = stories.find((s) => s.id === selectedId)
   const cityIsEmpty = !stories.some((s) => s.city === cityKey)
   const closeSheet = useCallback(() => setSelectedId(null), [])
-
-  const patchReaction = (id, patch) => setReactions((r) => ({ ...r, [id]: { ...r[id], ...patch } }))
-  const report = async (id) => {
-    if (!requireUser()) return
-    patchReaction(id, { reported: true, reportFailed: false })
-    try {
-      await reportStory(id)
-    } catch {
-      patchReaction(id, { reported: false, reportFailed: true })
-    }
+  const openOnMap = (s) => {
+    goTo('map')
+    setCityKey(s.city)
+    setFocus(s.position)
+    setSelectedId(s.id)
   }
 
   return (
     <div className="app">
       {screen === 'map' && (
         <>
-          <MapView cityKey={cityKey} stories={stories} onSelect={setSelectedId} searchSpot={searchSpot} onMapTap={clearSpot} />
+          <MapView cityKey={cityKey} stories={stories} onSelect={setSelectedId} searchSpot={searchSpot} onMapTap={clearSpot} focus={focus} />
 
           <header className="top">
             <Logo onClick={closeSheet} />
             <div className="toggle" role="group" aria-label="Choose city">
               {Object.entries(CITIES).map(([key, city]) => (
-                <button key={key} aria-pressed={cityKey === key} onClick={() => { setSearchSpot(null); setCityKey(key) }}>
+                <button key={key} aria-pressed={cityKey === key} onClick={() => { setSearchSpot(null); setFocus(null); setCityKey(key) }}>
                   {city.name}
                 </button>
               ))}
@@ -140,12 +132,10 @@ export default function App() {
             <StorySheet
               key={story.id}
               story={story}
-              state={reactions[story.id] ?? {}}
-              onChange={(patch) => {
-                if (!requireUser()) return
-                patchReaction(story.id, patch)
-              }}
-              onReport={() => report(story.id)}
+              state={reactions.stateFor(story.id)}
+              requireUser={requireUser}
+              onToggle={(key) => requireUser() && reactions.toggle(story, key)}
+              onReport={(reason) => reactions.report(story.id, reason)}
               onClose={closeSheet}
             />
           )}
@@ -162,7 +152,10 @@ export default function App() {
         />
       )}
       {(screen === 'profile' || (screen === 'queue' && !modCity)) && (
-        <ProfileScreen session={session} modCity={modCity} onSignIn={() => setAuthOpen(true)} onOpenQueue={() => goTo('queue')} />
+        <ProfileScreen
+          session={session} modCity={modCity} onSignIn={() => setAuthOpen(true)} onOpenQueue={() => goTo('queue')}
+          onOpenStory={openOnMap} onPost={() => goTo('post')} onExplore={() => goTo('map')}
+        />
       )}
       {screen === 'queue' && modCity && <ModeratorQueue city={modCity} onBack={() => goTo('profile')} />}
       {authOpen && !session && <AuthSheet onClose={closeAuth} />}

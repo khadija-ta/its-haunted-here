@@ -15,6 +15,7 @@ A mobile-first website for discovering and sharing ghost stories and local legen
    - In **SQL Editor**, paste all of `supabase/setup.sql` and click **Run** (once).
    - In a new query, paste all of `supabase/seed-placeholders.sql` and click **Run** to add the placeholder stories.
    - In a new query, paste all of `supabase/step4-moderation.sql` and click **Run** (moderator queue and reports).
+   - In a new query, paste all of `supabase/step5-reactions.sql` and click **Run** (votes, saves and report reasons).
    - In **Authentication**, open the Email sign-in provider settings and turn **Confirm email** off.
    - Copy the project URL and the publishable (anon) key into `.env` as `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Never use the secret / service_role key.
 
@@ -45,15 +46,15 @@ If you change `.env`, stop the app (Ctrl+C) and run `npm run dev` again. You nee
 ## What works so far
 - **Map:** Ann Arbor / Lahore toggle, pins for approved stories from the database, and a legend.
 - **Place search:** type a place and press Enter or **Search** to see up to 5 places in the selected city (Nominatim, following its [usage policy](https://operations.osmfoundation.org/policies/nominatim/), which forbids search-as-you-type).
-- **Story sheet:** tap a pin to read its story. Upvote, "This happened to me too" (encounters only), Save and Report respond on screen. Lahore stories show Urdu tag labels.
+- **Story sheet:** tap a pin to read its story. Lahore stories show Urdu tag labels.
 - **Post a story:** tap **+**, drop a pin inside the city, fill in the form and send it for review. It is saved as pending and stays off the map until approved. The place name under the map comes from Nominatim (OpenStreetMap).
 
 - **Moderator queue:** each city's moderator approves or rejects (with a reason) pending and reported stories. Reported stories stay on the map until the moderator decides.
+- **Reactions:** upvote and "This happened to me too" (encounters only) count once per account and can be undone. Save keeps a private list. Report asks for a reason, once per person per story.
+- **Profile:** your stories marked Pending, Live or Rejected (with the moderator's reason), your saved stories, and sign out. Tap a live or saved story to open it on the map.
 - **Accounts:** sign up and log in with email. Posting, voting, saving and reporting ask you to log in.
 
 ## Not built yet
-- Saving votes and saves: they are held on screen only, and refreshing resets them.
-- Your story list on Profile (shows "Coming soon").
 - The locate-me button (it is there to look at, but does nothing).
 - Hotspots (shown in the legend only).
 
@@ -64,6 +65,7 @@ If you change `.env`, stop the app (Ctrl+C) and run `npm run dev` again. You nee
 - `supabase/setup.sql`: database tables and privacy rules
 - `supabase/seed-placeholders.sql`: placeholder stories
 - `supabase/step4-moderation.sql`: moderator rules and reports
+- `supabase/step5-reactions.sql`: votes, saves and report reasons
 - `src/index.css`: colors, fonts and layout
 - `src/nominatim.js`: place search and place names
 

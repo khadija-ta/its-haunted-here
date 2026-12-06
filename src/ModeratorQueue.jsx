@@ -28,7 +28,12 @@ function QueueCard({ story, onDecide }) {
     <article className="queue-card">
       <span className={`badge badge-${story.type}`}>{STORY_TYPES[story.type].label}</span>
       {story.reportCount && (
-        <p className="report-count">Reported {story.reportCount} {story.reportCount === 1 ? 'time' : 'times'}</p>
+        <>
+          <p className="report-count">Reported {story.reportCount} {story.reportCount === 1 ? 'time' : 'times'}</p>
+          <ul className="report-reasons" aria-label="Reasons given">
+            {story.reportReasons.map((r, i) => <li key={i}>{r}</li>)}
+          </ul>
+        </>
       )}
       <StoryTitle story={story} as="h2" />
       <StoryBody story={story} />
@@ -107,7 +112,7 @@ export default function ModeratorQueue({ city, onBack }) {
         )}
         {!queue && !failed && <p className="hint">Loading…</p>}
         {queue && list.length === 0 && <p className="coming-soon">Nothing waiting</p>}
-        {tab === 'reported' && list.length > 0 && <p className="hint">Approve keeps a story on the map and clears its reports.</p>}
+        {tab === 'reported' && list.length > 0 && <p className="hint">Approve keeps a story on the map and closes its reports.</p>}
         {list.map((story) => <QueueCard key={`${tab}-${story.id}`} story={story} onDecide={decide} />)}
       </div>
     </main>

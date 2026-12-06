@@ -4,7 +4,7 @@ import { createDarkMap } from './basemap.js'
 import { pinIcon, searchIcon } from './pins.js'
 import { CITIES, STORY_TYPES } from './data.js'
 
-export default function MapView({ cityKey, stories, onSelect, searchSpot, onMapTap }) {
+export default function MapView({ cityKey, stories, onSelect, searchSpot, onMapTap, focus }) {
   const mapEl = useRef(null)
   const map = useRef(null)
   const onSelectRef = useRef(onSelect)
@@ -46,6 +46,11 @@ export default function MapView({ cityKey, stories, onSelect, searchSpot, onMapT
     const city = CITIES[cityKey]
     map.current?.flyTo(city.center, city.zoom, { duration: 1.2 })
   }, [cityKey])
+
+  // Open on one particular story (declared after the city effect, so it wins)
+  useEffect(() => {
+    if (focus) map.current?.setView(focus, 17)
+  }, [focus])
 
   // Drop a temporary marker on a searched place and move there.
   // It goes away when you tap the map, clear the search or switch city.

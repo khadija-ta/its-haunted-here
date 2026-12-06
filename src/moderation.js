@@ -6,13 +6,18 @@ export async function fetchQueue(city) {
   const [pending, reported] = await Promise.all([
     supabase.from('stories').select(STORY_COLUMNS).eq('city', city).eq('status', 'pending').order('created_at'),
     // "!inner" = only stories that have at least one report
-    supabase.from('stories').select(`${STORY_COLUMNS}, reports!inner(id)`).eq('city', city).eq('status', 'live').order('created_at'),
+    supabase.from('stories').select(`${STORY_COLUMNS}, reports!inner(reason)`).is('reports.resolved_at', null)
+      .eq('city', city).eq('status', 'live').order('created_at'),
   ])
   if (pending.error) throw pending.error
   if (reported.error) throw reported.error
   return {
     pending: pending.data.map(toStory),
-    reported: reported.data.map((row) => ({ ...toStory(row), reportCount: row.reports.length })),
+    reported: reported.data.map((row) => ({
+      ...toStory(row),
+      reportCount: row.reports.length,
+      reportReasons: row.reports.map((r) => r.reason).filter(Boolean),
+    })),
   }
 }
 

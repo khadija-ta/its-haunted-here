@@ -22,5 +22,9 @@ export function useStories(active) {
     setAttempt((n) => n + 1)
   }, [])
 
-  return { ...state, retry }
+  const updateStory = useCallback((id, change) => {
+    setState((s) => ({ ...s, stories: s.stories.map((st) => (st.id === id ? { ...st, ...change } : st)) }))
+  }, [])
+
+  return { ...state, retry, updateStory }
 }
