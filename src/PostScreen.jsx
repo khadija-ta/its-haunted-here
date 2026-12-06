@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import PostMap from './PostMap.jsx'
 import { reverseGeocode } from './nominatim.js'
-import { CITIES, STORY_TYPES, TAGS, TAG_GROUPS, PLACE_TYPES, TIMES_OF_DAY } from './fakeData.js'
+import { CITIES, STORY_TYPES, TAGS, TAG_GROUPS, PLACE_TYPES, TIMES_OF_DAY } from './data.js'
 import L from 'leaflet'
 
 const EMPTY = { type: null, title: '', text: '', placeType: '', timeOfDay: '', tags: [] }
@@ -19,6 +19,8 @@ export default function PostScreen({ cityKey, onCityChange, requireUser, onSubmi
   const [errors, setErrors] = useState({})
   const [moreOpen, setMoreOpen] = useState(false)
   const [sent, setSent] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [sendError, setSendError] = useState('')
 
   const city = CITIES[cityKey]
   const isLahore = cityKey === 'lahore'
@@ -38,6 +40,7 @@ export default function PostScreen({ cityKey, onCityChange, requireUser, onSubmi
     }
     setMapMsg('')
     clearError('pin')
+    setPlace({ status: 'idle', name: null }) // forget the old pin's name
     setLocation([latlng.lat, latlng.lng])
   }
 
@@ -60,8 +63,9 @@ export default function PostScreen({ cityKey, onCityChange, requireUser, onSubmi
   const toggleTag = (id) =>
     set({ tags: form.tags.includes(id) ? form.tags.filter((t) => t !== id) : [...form.tags, id] })
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
+    if (sending) return
     const found = {}
     if (!location) found.pin = 'Tap the map to drop a pin for your story.'
     if (!form.type) found.type = 'Choose a story type.'
@@ -76,20 +80,25 @@ export default function PostScreen({ cityKey, onCityChange, requireUser, onSubmi
       return
     }
     if (!requireUser()) return // the form stays filled in while they log in
-    onSubmit({
-      id: `new-${Date.now()}`,
-      status: 'pending',
-      city: cityKey,
-      position: location,
-      placeName: place.name,
-      type: form.type,
-      title: form.title.trim(),
-      text: form.text.trim(),
-      placeType: form.placeType || null,
-      timeOfDay: form.timeOfDay || null,
-      tags: form.tags,
-    })
-    setSent(true)
+    setSending(true)
+    setSendError('')
+    try {
+      await onSubmit({
+        city: cityKey,
+        position: location,
+        placeName: place.name,
+        type: form.type,
+        title: form.title.trim(),
+        text: form.text.trim(),
+        placeType: form.placeType || null,
+        timeOfDay: form.timeOfDay || null,
+        tags: form.tags,
+      })
+      setSent(true)
+    } catch {
+      setSendError('Your story wasn’t sent. Check your connection and try again. Your text is still here.')
+    }
+    setSending(false)
   }
 
   const another = () => {
@@ -238,7 +247,10 @@ export default function PostScreen({ cityKey, onCityChange, requireUser, onSubmi
           )}
         </section>
 
-        <button type="submit" className="btn btn-main btn-wide">Send for review</button>
+        {sendError && <p className="field-error" role="alert">{sendError}</p>}
+        <button type="submit" className="btn btn-main btn-wide" disabled={sending}>
+          {sending ? 'Sending…' : 'Send for review'}
+        </button>
       </form>
     </main>
   )

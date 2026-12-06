@@ -5,9 +5,11 @@ import PlaceSearch from './PlaceSearch.jsx'
 import PostScreen from './PostScreen.jsx'
 import ProfileScreen from './ProfileScreen.jsx'
 import StorySheet from './StorySheet.jsx'
-import { CITIES, PLACEHOLDER_STORIES } from './fakeData.js'
+import { CITIES } from './data.js'
+import { createStory } from './stories.js'
 import { supabase } from './supabase.js'
 import { useSession } from './useSession.js'
+import { useStories } from './useStories.js'
 
 function Logo({ onClick }) {
   return (
@@ -53,9 +55,7 @@ export default function App() {
   const [cityKey, setCityKey] = useState('ann-arbor')
   const [selectedId, setSelectedId] = useState(null)
   const [screen, setScreen] = useState('map') // 'map' | 'post' | 'profile'
-  // Stories sent for review live here (temporary memory, gone on refresh).
-  // They are NOT shown on the map: only approved ("live") stories are.
-  const [submissions, setSubmissions] = useState([])
+  const { stories, status: storyStatus, retry } = useStories(screen === 'map')
   const session = useSession()
   const [authOpen, setAuthOpen] = useState(false)
   const closeAuth = useCallback(() => setAuthOpen(false), [])
@@ -74,7 +74,7 @@ export default function App() {
     setSelectedId(null)
     setScreen(next)
   }, [])
-  // Fake, on-screen-only reactions (nothing is saved yet)
+  // On-screen-only reactions (saving them is step 5)
   const [reactions, setReactions] = useState({})
   const userId = session?.user.id
   const [reactionsOwner, setReactionsOwner] = useState(userId)
@@ -82,14 +82,15 @@ export default function App() {
     setReactionsOwner(userId)
     setReactions({})
   }
-  const story = PLACEHOLDER_STORIES.find((s) => s.id === selectedId)
+  const story = stories.find((s) => s.id === selectedId)
+  const cityIsEmpty = !stories.some((s) => s.city === cityKey)
   const closeSheet = useCallback(() => setSelectedId(null), [])
 
   return (
     <div className="app">
       {screen === 'map' && (
         <>
-          <MapView cityKey={cityKey} onSelect={setSelectedId} searchSpot={searchSpot} onMapTap={clearSpot} />
+          <MapView cityKey={cityKey} stories={stories} onSelect={setSelectedId} searchSpot={searchSpot} onMapTap={clearSpot} />
 
           <header className="top">
             <Logo onClick={closeSheet} />
@@ -106,6 +107,14 @@ export default function App() {
               onPick={(spot) => { setSelectedId(null); setSearchSpot(spot) }}
               onClear={() => setSearchSpot(null)}
             />
+            {storyStatus === 'failed' && (
+              <div className="map-msg" role="alert">
+                Couldn’t load stories. <button className="btn btn-link" onClick={retry}>Try again</button>
+              </div>
+            )}
+            {storyStatus === 'done' && cityIsEmpty && (
+              <p className="map-msg" role="status">No stories in {CITIES[cityKey].name} yet.</p>
+            )}
           </header>
 
           <Legend />
@@ -132,7 +141,7 @@ export default function App() {
           cityKey={cityKey}
           onCityChange={setCityKey}
           requireUser={requireUser}
-          onSubmit={(s) => setSubmissions((list) => [...list, s])}
+          onSubmit={createStory}
           onGoMap={() => goTo('map')}
         />
       )}

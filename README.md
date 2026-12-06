@@ -13,10 +13,11 @@ A mobile-first website for discovering and sharing ghost stories and local legen
 4. Accounts (Supabase):
    - Create a free project at [supabase.com](https://supabase.com).
    - In **SQL Editor**, paste all of `supabase/setup.sql` and click **Run** (once).
+   - In a new query, paste all of `supabase/seed-placeholders.sql` and click **Run** to add the placeholder stories.
    - In **Authentication**, open the Email sign-in provider settings and turn **Confirm email** off.
    - Copy the project URL and the publishable (anon) key into `.env` as `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Never use the secret / service_role key.
 
-   Without these two keys the site still runs, but with no accounts.
+   Without these two keys the map has no stories, and accounts and posting don't work.
 
 ## Put it online (Vercel)
 1. At [vercel.com](https://vercel.com), sign in with GitHub, choose **Add New > Project** and import this repository.
@@ -32,23 +33,25 @@ Then open the address it prints (usually http://localhost:5173). For phone view,
 If you change `.env`, stop the app (Ctrl+C) and run `npm run dev` again. You need an internet connection for the map, fonts and place names.
 
 ## What works so far
-- **Map:** Ann Arbor / Lahore toggle, one placeholder pin of each story type per city, and a legend.
+- **Map:** Ann Arbor / Lahore toggle, pins for approved stories from the database, and a legend.
 - **Place search:** type a place and press Enter or **Search** to see up to 5 places in the selected city (Nominatim, following its [usage policy](https://operations.osmfoundation.org/policies/nominatim/), which forbids search-as-you-type).
 - **Story sheet:** tap a pin to read its story. Upvote, "This happened to me too" (encounters only), Save and Report respond on screen. Lahore stories show Urdu tag labels.
-- **Post a story:** tap **+**, drop a pin inside the city, fill in the form and send it for review. The place name under the map comes from Nominatim (OpenStreetMap).
+- **Post a story:** tap **+**, drop a pin inside the city, fill in the form and send it for review. It is saved as pending and stays off the map until approved. The place name under the map comes from Nominatim (OpenStreetMap).
 
 - **Accounts:** sign up and log in with email. Posting, voting, saving and reporting ask you to log in.
 
 ## Not built yet
-- Saving to the database: stories, votes and reports are still held on screen only, and refreshing resets them. Submitted stories do not appear on the map.
+- Saving votes, saves and reports: they are held on screen only, and refreshing resets them.
 - Your story list on Profile (shows "Coming soon") and the moderator queue.
 - The locate-me button (it is there to look at, but does nothing).
 - Hotspots (shown in the legend only).
 
 ## Where things are
-- `src/fakeData.js`: cities, tags and the placeholder stories
+- `src/data.js`: cities, tags and other fixed lists
+- `src/stories.js`: reading and saving stories
 - `src/App.jsx`: screens and the bottom tab bar
 - `supabase/setup.sql`: database tables and privacy rules
+- `supabase/seed-placeholders.sql`: placeholder stories
 - `src/index.css`: colors, fonts and layout
 - `src/nominatim.js`: place search and place names
 

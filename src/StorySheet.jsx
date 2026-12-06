@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { STORY_TYPES, TAGS } from './fakeData.js'
+import { STORY_TYPES, TAGS } from './data.js'
 
 export default function StorySheet({ story, state, onChange, onClose }) {
   const closeBtn = useRef(null)
@@ -27,6 +27,11 @@ export default function StorySheet({ story, state, onChange, onClose }) {
     if (dragY > 100) onClose()
     setDragY(0)
   }
+
+  // Show the place name in red inside the title, when the title mentions it
+  const spot = story.place?.split(',')[0]
+  const at = spot ? story.title.toLowerCase().indexOf(spot.toLowerCase()) : -1
+  const details = [story.place, story.placeType, story.timeOfDay].filter(Boolean).join(' · ')
 
   const isLahore = story.city === 'lahore'
   const isEncounter = story.type === 'encounter'
@@ -57,16 +62,19 @@ export default function StorySheet({ story, state, onChange, onClose }) {
         <span className={`badge badge-${story.type}`}>{STORY_TYPES[story.type].label}</span>
 
         <h1 className="story-title">
-          {story.titleLead}
-          <span className="story-place">{story.place}</span>
+          {at < 0 ? story.title : (
+            <>
+              {story.title.slice(0, at)}
+              <span className="story-place">{story.title.slice(at, at + spot.length)}</span>
+              {story.title.slice(at + spot.length)}
+            </>
+          )}
         </h1>
 
-        <p className="meta">
-          {story.place} · {story.placeType} · {story.timeOfDay}
-        </p>
+        {details && <p className="meta">{details}</p>}
 
         <ul className="tags" aria-label="What happened">
-          {story.tags.map((id) => {
+          {story.tags.filter((id) => TAGS[id]).map((id) => {
             const t = TAGS[id]
             return (
               <li key={id} className="tag">

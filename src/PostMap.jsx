@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import { createDarkMap } from './basemap.js'
 import { pinIcon } from './pins.js'
-import { CITIES } from './fakeData.js'
+import { CITIES } from './data.js'
 
 // Small map where you tap to drop a pin. Reports taps to the parent;
 // the parent decides whether the spot is inside the city.

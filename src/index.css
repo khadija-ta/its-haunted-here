@@ -66,6 +66,7 @@ button { font: inherit; cursor: pointer; }
   border: 1px solid var(--cream); color: var(--cream); font-weight: 600;
 }
 .search-go:disabled { opacity: 0.6; cursor: default; }
+.map-msg { margin: 0; padding: 4px 16px; min-height: 44px; display: flex; align-items: center; gap: 4px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; font-size: 14px; }
 .search-msg, .search-results { margin: 8px 0 0; background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
 .search-msg { padding: 12px 16px; font-size: 14px; }
 .search-results { list-style: none; padding: 0; max-height: 45vh; overflow-y: auto; }

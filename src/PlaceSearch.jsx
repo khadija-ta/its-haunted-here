@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { searchPlaces } from './nominatim.js'
-import { CITIES } from './fakeData.js'
+import { CITIES } from './data.js'
 
 const IDLE = { status: 'idle', results: [] } // idle | loading | done | failed
 
