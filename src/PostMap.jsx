@@ -6,7 +6,7 @@ import { CITIES } from './data.js'
 
 // Small map where you tap to drop a pin. Reports taps to the parent;
 // the parent decides whether the spot is inside the city.
-export default function PostMap({ cityKey, location, type, focus, onTap }) {
+export default function PostMap({ cityKey, location, type, focus, stories = [], onTap }) {
   const el = useRef(null)
   const map = useRef(null)
   const marker = useRef(null)
@@ -43,12 +43,22 @@ export default function PostMap({ cityKey, location, type, focus, onTap }) {
     if (focus) map.current?.flyTo(focus, 17, { duration: 1 })
   }, [focus])
 
+  // Live stories nearby, faded, so you can see what's already there (not tappable)
+  useEffect(() => {
+    if (!map.current) return
+    const layer = L.layerGroup().addTo(map.current)
+    stories
+      .filter((s) => s.city === cityKey)
+      .forEach((s) => L.marker(s.position, { icon: pinIcon(s), opacity: 0.4, interactive: false, keyboard: false }).addTo(layer))
+    return () => layer.remove()
+  }, [stories, cityKey])
+
   // Show the dropped pin, shaped like the chosen story type
   useEffect(() => {
     marker.current?.remove()
     marker.current = null
     if (location && map.current) {
-      marker.current = L.marker(location, { icon: pinIcon({ type }), interactive: false, keyboard: false }).addTo(map.current)
+      marker.current = L.marker(location, { icon: pinIcon({ type }), interactive: false, keyboard: false, zIndexOffset: 1000 }).addTo(map.current)
     }
   }, [location, type])
 

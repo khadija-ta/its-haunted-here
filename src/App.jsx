@@ -219,6 +219,7 @@ export default function App() {
       {screen === 'post' && (
         <PostScreen
           cityKey={cityKey}
+          stories={stories}
           initialPin={draftPin}
           onCityChange={setCityKey}
           requireUser={requireUser}

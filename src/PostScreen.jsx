@@ -13,7 +13,7 @@ function FieldError({ id, children }) {
   return <p id={id} className="field-error" role="alert">{children}</p>
 }
 
-export default function PostScreen({ cityKey, initialPin, onCityChange, requireUser, onSubmit, onGoMap }) {
+export default function PostScreen({ cityKey, stories, initialPin, onCityChange, requireUser, onSubmit, onGoMap }) {
   const [form, setForm] = useState(EMPTY)
   const [location, setLocation] = useState(initialPin ?? null) // [lat, lon]
   const [place, setPlace] = useState({ status: 'idle', name: null }) // idle | loading | done | failed
@@ -166,10 +166,10 @@ export default function PostScreen({ cityKey, initialPin, onCityChange, requireU
         {/* 1. Pin */}
         <section className="field">
           <h2 className="label" id="pin-label">Where did it happen?</h2>
-          <p className="hint">Search for the place, or tap the map to drop a pin. Pins only work inside {city.name}.</p>
+          <p className="hint">Search for the place, or tap the map to drop a pin. Pins only work inside {city.name}. Faded pins are stories already on the map.</p>
           <PlaceSearch key={cityKey} cityKey={cityKey} onPick={handlePick} />
           <div id="field-pin" tabIndex={-1} aria-labelledby="pin-label" aria-describedby="pin-error">
-            <PostMap cityKey={cityKey} location={location} type={form.type} focus={mapFocus} onTap={handleTap} />
+            <PostMap cityKey={cityKey} stories={stories} location={location} type={form.type} focus={mapFocus} onTap={handleTap} />
           </div>
           {mapMsg && <p className="field-error" role="status">{mapMsg}</p>}
           {location && (
