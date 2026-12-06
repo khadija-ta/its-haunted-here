@@ -92,6 +92,11 @@ button { font: inherit; cursor: pointer; }
 .leaflet-tooltip { background: var(--card); border: 1px solid var(--border); color: var(--cream); box-shadow: none; }
 .leaflet-tooltip-bottom::before { border-bottom-color: var(--border); }
 
+/* Hotspot glow: soft red zone under the pins, with a gentle pulse */
+.leaflet-hotspots-pane { filter: blur(7px); animation: hotspot-pulse 3.2s ease-in-out infinite; }
+path.hotspot { cursor: pointer; }
+@keyframes hotspot-pulse { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
+
 /* Legend */
 .legend {
   position: absolute; left: 12px; bottom: 96px; z-index: 500;

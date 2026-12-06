@@ -4,17 +4,21 @@ import { createDarkMap } from './basemap.js'
 import { meIcon, pinIcon, searchIcon } from './pins.js'
 import { CITIES, STORY_TYPES } from './data.js'
 
-export default function MapView({ cityKey, stories, onSelect, searchSpot, onMapTap, focus, me }) {
+export default function MapView({ cityKey, stories, hotspots, onHotspot, onSelect, searchSpot, onMapTap, focus, me }) {
   const mapEl = useRef(null)
   const map = useRef(null)
   const onSelectRef = useRef(onSelect)
+  const onHotspotRef = useRef(onHotspot)
   useEffect(() => {
     onSelectRef.current = onSelect
-  }, [onSelect])
+    onHotspotRef.current = onHotspot
+  }, [onSelect, onHotspot])
 
   // Create the map once
   useEffect(() => {
     const m = createDarkMap(mapEl.current)
+    // Hotspot glow lives in its own layer: above the map, below the pins (so pins stay tappable)
+    m.createPane('hotspots').style.zIndex = 350
 
     const first = CITIES[cityKey]
     m.setView(first.center, first.zoom)
@@ -51,6 +55,30 @@ export default function MapView({ cityKey, stories, onSelect, searchSpot, onMapT
   useEffect(() => {
     if (focus) map.current?.setView(focus, 17)
   }, [focus])
+
+  // Hotspot glows. Tapping one (not a pin) shows a label and zooms in a little.
+  useEffect(() => {
+    const m = map.current
+    if (!m) return
+    const layer = L.layerGroup().addTo(m)
+    const renderer = L.svg({ pane: 'hotspots' })
+    hotspots.forEach((h) => {
+      L.circle(h.center, {
+        radius: h.radius, pane: 'hotspots', renderer, className: 'hotspot',
+        stroke: false, fillColor: '#D42F1E', fillOpacity: 0.4,
+      })
+        .on('click', (e) => {
+          L.DomEvent.stopPropagation(e)
+          onHotspotRef.current?.(h.count)
+          m.flyTo(h.center, Math.min(m.getZoom() + 1, 18), { duration: 0.8 })
+        })
+        .addTo(layer)
+    })
+    return () => {
+      layer.remove()
+      renderer.remove()
+    }
+  }, [hotspots])
 
   // Your location
   useEffect(() => {

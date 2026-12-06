@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import AuthSheet from './AuthSheet.jsx'
 import MapView from './MapView.jsx'
 import ModeratorQueue from './ModeratorQueue.jsx'
@@ -7,6 +7,7 @@ import PostScreen from './PostScreen.jsx'
 import ProfileScreen from './ProfileScreen.jsx'
 import StorySheet from './StorySheet.jsx'
 import { CITIES } from './data.js'
+import { findHotspots } from './hotspots.js'
 import { cityAt, getPosition } from './locate.js'
 import { createStory } from './stories.js'
 import { supabase } from './supabase.js'
@@ -75,6 +76,7 @@ export default function App() {
   }
   const [searchSpot, setSearchSpot] = useState(null) // temporary marker from search
   const clearSpot = useCallback(() => setSearchSpot(null), [])
+  const [hotspotMsg, setHotspotMsg] = useState('')
   const [me, setMe] = useState(null) // your position, once you've tapped the locate button
   const [locating, setLocating] = useState(false)
   const [locateMsg, setLocateMsg] = useState('')
@@ -82,6 +84,7 @@ export default function App() {
   const goTo = useCallback((next) => {
     setFocus(null)
     setSearchSpot(null)
+    setHotspotMsg('')
     setAuthOpen(false)
     setSelectedId(null)
     setScreen(next)
@@ -90,6 +93,7 @@ export default function App() {
   const reactions = useReactions(userId, screen, updateStory)
   const modCity = useModerator(userId, screen)
   const story = stories.find((s) => s.id === selectedId)
+  const hotspots = useMemo(() => findHotspots(stories), [stories])
   const cityIsEmpty = !stories.some((s) => s.city === cityKey)
   const locate = async () => {
     if (locating) return
@@ -126,13 +130,13 @@ export default function App() {
     <div className="app">
       {screen === 'map' && (
         <>
-          <MapView cityKey={cityKey} stories={stories} onSelect={setSelectedId} searchSpot={searchSpot} onMapTap={clearSpot} focus={focus} me={me} />
+          <MapView cityKey={cityKey} stories={stories} hotspots={hotspots} onHotspot={(count) => { setSelectedId(null); setHotspotMsg(`Hotspot: ${count} encounters here`) }} onSelect={(id) => { setHotspotMsg(''); setSelectedId(id) }} searchSpot={searchSpot} onMapTap={clearSpot} focus={focus} me={me} />
 
           <header className="top">
             <Logo onClick={closeSheet} />
             <div className="toggle" role="group" aria-label="Choose city">
               {Object.entries(CITIES).map(([key, city]) => (
-                <button key={key} aria-pressed={cityKey === key} onClick={() => { setSearchSpot(null); setFocus(null); setLocateMsg(''); setCityKey(key) }}>
+                <button key={key} aria-pressed={cityKey === key} onClick={() => { setSearchSpot(null); setFocus(null); setLocateMsg(''); setHotspotMsg(''); setCityKey(key) }}>
                   {city.name}
                 </button>
               ))}
@@ -143,6 +147,12 @@ export default function App() {
               onPick={(spot) => { setSelectedId(null); setSearchSpot(spot) }}
               onClear={() => setSearchSpot(null)}
             />
+            {hotspotMsg && (
+              <div className="map-msg" role="status">
+                <span>{hotspotMsg}</span>
+                <button className="btn btn-link" onClick={() => setHotspotMsg('')}>Dismiss</button>
+              </div>
+            )}
             {locateMsg && (
               <div className="map-msg" role="status">
                 <span>{locateMsg}</span>

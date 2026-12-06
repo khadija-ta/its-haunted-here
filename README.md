@@ -53,10 +53,10 @@ If you change `.env`, stop the app (Ctrl+C) and run `npm run dev` again. You nee
 - **Reactions:** upvote and "This happened to me too" (encounters only) count once per account and can be undone. Save keeps a private list. Report asks for a reason, once per person per story.
 - **Profile:** your stories marked Pending, Live or Rejected (with the moderator's reason), your saved stories, and sign out. Tap a live or saved story to open it on the map.
 - **Locate me:** the target button asks for your location only when tapped, moves the map there with a pulsing dot and switches city if you're in Ann Arbor or Lahore. It needs the site to be on https (or localhost).
+- **Hotspots:** 3 or more approved personal encounters within about 100 m glow red on the map. Tap the glow to zoom in. The map checks for new approvals every minute.
 - **Accounts:** sign up and log in with email. Posting, voting, saving and reporting ask you to log in.
 
 ## Not built yet
-- Hotspots (shown in the legend only).
 
 ## Where things are
 - `src/data.js`: cities, tags and other fixed lists
@@ -66,6 +66,8 @@ If you change `.env`, stop the app (Ctrl+C) and run `npm run dev` again. You nee
 - `supabase/seed-placeholders.sql`: placeholder stories
 - `supabase/step4-moderation.sql`: moderator rules and reports
 - `supabase/step5-reactions.sql`: votes, saves and report reasons
+- `supabase/test-hotspot.sql`: 3 placeholder encounters to try the hotspot glow (delete them later)
+- `src/hotspots.js`: finds the hotspots
 - `src/index.css`: colors, fonts and layout
 - `src/nominatim.js`: place search and place names
 
