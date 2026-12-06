@@ -113,7 +113,7 @@ Done: map home with dark tiles, story sheet (fake data), post form (temporary me
 - [x] Profile: your stories with Pending / Live / Rejected, saved stories, sign out
 - [x] Growing legends + hotspots from real data
 - [x] Place search, locate-me
-- [ ] Bigger pin tap areas (44px)
+- [x] Bigger pin tap areas (44px)
 - [x] Tester feedback round: close X + swipe-down on sheets; hold map (double-click on laptop) to start a story; Post map shows faded live pins; delete your own stories (run `supabase/step6-delete.sql`)
 - [ ] Replace placeholder stories with Khadija's own seed stories (3 per city)
 - [x] Privacy checks: visitors can't see unapproved stories; only a city's moderator can approve its stories (re-check after step 6: only authors can delete)
