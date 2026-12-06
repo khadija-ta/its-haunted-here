@@ -4,15 +4,17 @@ import { createDarkMap } from './basemap.js'
 import { meIcon, pinIcon, searchIcon } from './pins.js'
 import { CITIES, STORY_TYPES } from './data.js'
 
-export default function MapView({ cityKey, stories, hotspots, onHotspot, onSelect, searchSpot, onMapTap, focus, me }) {
+export default function MapView({ cityKey, stories, hotspots, onHotspot, onSelect, searchSpot, onMapTap, focus, me, onStartStory }) {
   const mapEl = useRef(null)
   const map = useRef(null)
   const onSelectRef = useRef(onSelect)
   const onHotspotRef = useRef(onHotspot)
+  const onStartRef = useRef(onStartStory)
   useEffect(() => {
     onSelectRef.current = onSelect
     onHotspotRef.current = onHotspot
-  }, [onSelect, onHotspot])
+    onStartRef.current = onStartStory
+  }, [onSelect, onHotspot, onStartStory])
 
   // Create the map once
   useEffect(() => {
@@ -23,7 +25,74 @@ export default function MapView({ cityKey, stories, hotspots, onHotspot, onSelec
     const first = CITIES[cityKey]
     m.setView(first.center, first.zoom)
     map.current = m
+
+    // Start a story from the map:
+    //  - phone: press and hold for 0.6 s (a ring shows when it's registered), then lift your finger.
+    //    We wait for the lift on purpose: otherwise the lift lands as a tap on the new screen.
+    //  - laptop: double-click
+    const el = m.getContainer()
+    let timer = null
+    let held = null // set once the hold is registered
+    let ring = null
+    let from = null
+    let lastTouch = 0
+    const cancel = () => {
+      clearTimeout(timer)
+      timer = null
+      held = null
+      ring?.remove()
+      ring = null
+    }
+    const down = (e) => {
+      if (e.pointerType === 'mouse') return
+      lastTouch = Date.now()
+      if (timer || held) return cancel() // a second finger means pinch-zoom, not a hold
+      if (e.target.closest('.leaflet-marker-icon, .leaflet-control')) return // holding a pin does nothing
+      from = { clientX: e.clientX, clientY: e.clientY }
+      timer = setTimeout(() => {
+        timer = null
+        held = from
+        navigator.vibrate?.(20)
+        const at = m.mouseEventToContainerPoint(from)
+        ring = document.createElement('div')
+        ring.className = 'hold-ring'
+        ring.style.left = `${at.x}px`
+        ring.style.top = `${at.y}px`
+        el.appendChild(ring)
+      }, 600)
+    }
+    const move = (e) => (timer || held) && Math.hypot(e.clientX - from.clientX, e.clientY - from.clientY) > 10 && cancel() // they're dragging the map
+    const up = () => {
+      const spot = held
+      cancel()
+      // a moment later, so the lift's own tap hits this map and not the next screen
+      if (spot) setTimeout(() => onStartRef.current?.(m.containerPointToLatLng(m.mouseEventToContainerPoint(spot))), 150)
+    }
+    const menu = (e) => Date.now() - lastTouch < 1500 && e.preventDefault() // no browser menu after a hold
+    el.addEventListener('pointerdown', down)
+    el.addEventListener('pointermove', move)
+    el.addEventListener('pointerup', up)
+    el.addEventListener('pointercancel', cancel)
+    el.addEventListener('contextmenu', menu)
+    m.on('zoomstart', cancel)
+
+    // Double-click / double-tap. We handle it ourselves, so a laptop double-click can start a story
+    // without the map also starting to zoom. A touch just before means it's a phone double-tap,
+    // which zooms in like it always did.
+    m.doubleClickZoom.disable()
+    m.on('dblclick', (e) => {
+      if (e.originalEvent?.target?.closest?.('.leaflet-marker-icon, .leaflet-control')) return // on a pin: ignore
+      if (Date.now() - lastTouch < 800) m.setZoomAround(e.containerPoint, Math.min(m.getZoom() + 1, m.getMaxZoom()))
+      else onStartRef.current?.(e.latlng)
+    })
+
     return () => {
+      cancel()
+      el.removeEventListener('pointerdown', down)
+      el.removeEventListener('pointermove', move)
+      el.removeEventListener('pointerup', up)
+      el.removeEventListener('pointercancel', cancel)
+      el.removeEventListener('contextmenu', menu)
       m.remove()
       map.current = null
     }

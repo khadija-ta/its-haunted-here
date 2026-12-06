@@ -27,7 +27,7 @@ button { font: inherit; cursor: pointer; }
 }
 
 .app { position: relative; height: 100%; max-width: 100%; overflow: hidden; }
-.map { position: absolute; inset: 0; background: var(--bg); z-index: 0; }
+.map { position: absolute; inset: 0; background: var(--bg); z-index: 0; -webkit-touch-callout: none; }
 
 /* Top area */
 .top {
@@ -97,11 +97,21 @@ button { font: inherit; cursor: pointer; }
 path.hotspot { cursor: pointer; }
 @keyframes hotspot-pulse { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
 
+.hold-ring {
+  position: absolute; z-index: 650; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%;
+  border: 4px solid var(--gold); background: rgba(223, 200, 94, 0.2); pointer-events: none;
+  animation: hold-pop 0.25s ease-out;
+}
+@keyframes hold-pop { from { transform: scale(0.4); opacity: 0; } }
+
 /* Legend */
 .legend {
   position: absolute; left: 12px; bottom: 96px; z-index: 500;
   background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
 }
+.legend-tip { margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; max-width: 160px; }
+.tip-touch { display: none; }
+@media (hover: none) and (pointer: coarse) { .tip-touch { display: inline; } .tip-mouse { display: none; } }
 .legend ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
 .legend li { display: flex; align-items: center; gap: 8px; }
 .key { display: inline-block; width: 14px; height: 14px; flex: none; }

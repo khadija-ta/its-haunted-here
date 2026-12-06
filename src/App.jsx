@@ -33,6 +33,10 @@ function Legend() {
         <li><span className="key key-legend" aria-hidden="true" />Invented legend</li>
         <li><span className="key key-hotspot" aria-hidden="true" />Hotspot</li>
       </ul>
+      <p className="legend-tip">
+        <span className="tip-touch">Hold the map to post a story there</span>
+        <span className="tip-mouse">Double-click the map to post a story there</span>
+      </p>
     </section>
   )
 }
@@ -81,7 +85,11 @@ export default function App() {
   const [locating, setLocating] = useState(false)
   const [locateMsg, setLocateMsg] = useState('')
   const [focus, setFocus] = useState(null) // where the map should open, e.g. from Profile
-  const goTo = useCallback((next) => {
+  const [draftPin, setDraftPin] = useState(null) // a pin placed from the map, for the Post screen
+  const [spotMsg, setSpotMsg] = useState('')
+  const goTo = useCallback((next, pin = null) => {
+    setDraftPin(pin)
+    setSpotMsg('')
     setFocus(null)
     setSearchSpot(null)
     setHotspotMsg('')
@@ -118,6 +126,17 @@ export default function App() {
     setLocating(false)
   }
 
+  // Press-and-hold / double-click on the map: open Post a story with a pin there
+  const startStoryAt = (latlng) => {
+    const spot = [latlng.lat, latlng.lng]
+    const where = cityAt(spot)
+    if (where === cityKey) return goTo('post', spot)
+    setSelectedId(null)
+    setSpotMsg(where
+      ? `That spot is in ${CITIES[where].name}. Switch the city at the top first.`
+      : `That spot is outside ${CITIES[cityKey].name}. Try a spot inside the city.`)
+  }
+
   const closeSheet = useCallback(() => setSelectedId(null), [])
   const openOnMap = (s) => {
     goTo('map')
@@ -130,13 +149,13 @@ export default function App() {
     <div className="app">
       {screen === 'map' && (
         <>
-          <MapView cityKey={cityKey} stories={stories} hotspots={hotspots} onHotspot={(count) => { setSelectedId(null); setHotspotMsg(`Hotspot: ${count} encounters here`) }} onSelect={(id) => { setHotspotMsg(''); setSelectedId(id) }} searchSpot={searchSpot} onMapTap={clearSpot} focus={focus} me={me} />
+          <MapView cityKey={cityKey} stories={stories} hotspots={hotspots} onHotspot={(count) => { setSelectedId(null); setHotspotMsg(`Hotspot: ${count} encounters here`) }} onSelect={(id) => { setHotspotMsg(''); setSelectedId(id) }} searchSpot={searchSpot} onMapTap={clearSpot} focus={focus} me={me} onStartStory={startStoryAt} />
 
           <header className="top">
             <Logo onClick={closeSheet} />
             <div className="toggle" role="group" aria-label="Choose city">
               {Object.entries(CITIES).map(([key, city]) => (
-                <button key={key} aria-pressed={cityKey === key} onClick={() => { setSearchSpot(null); setFocus(null); setLocateMsg(''); setHotspotMsg(''); setCityKey(key) }}>
+                <button key={key} aria-pressed={cityKey === key} onClick={() => { setSearchSpot(null); setFocus(null); setLocateMsg(''); setHotspotMsg(''); setSpotMsg(''); setCityKey(key) }}>
                   {city.name}
                 </button>
               ))}
@@ -147,6 +166,12 @@ export default function App() {
               onPick={(spot) => { setSelectedId(null); setSearchSpot(spot) }}
               onClear={() => setSearchSpot(null)}
             />
+            {spotMsg && (
+              <div className="map-msg" role="status">
+                <span>{spotMsg}</span>
+                <button className="btn btn-link" onClick={() => setSpotMsg('')}>Dismiss</button>
+              </div>
+            )}
             {hotspotMsg && (
               <div className="map-msg" role="status">
                 <span>{hotspotMsg}</span>
@@ -194,6 +219,7 @@ export default function App() {
       {screen === 'post' && (
         <PostScreen
           cityKey={cityKey}
+          initialPin={draftPin}
           onCityChange={setCityKey}
           requireUser={requireUser}
           onSubmit={createStory}

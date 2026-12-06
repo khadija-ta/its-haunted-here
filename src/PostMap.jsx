@@ -11,6 +11,7 @@ export default function PostMap({ cityKey, location, type, focus, onTap }) {
   const map = useRef(null)
   const marker = useRef(null)
   const onTapRef = useRef(onTap)
+  const shownCity = useRef(cityKey) // the city the map is currently showing
   useEffect(() => {
     onTapRef.current = onTap
   }, [onTap])
@@ -19,7 +20,7 @@ export default function PostMap({ cityKey, location, type, focus, onTap }) {
     const c = CITIES[cityKey]
     // scrollWheelZoom off so scrolling the page with a mouse wheel doesn't zoom the map
     const m = createDarkMap(el.current, { scrollWheelZoom: false })
-    m.setView(c.center, 14)
+    m.setView(location ?? c.center, location ? 17 : 14) // a pin from the main map starts in view
     m.on('click', (e) => onTapRef.current?.(e.latlng))
     map.current = m
     return () => {
@@ -32,8 +33,9 @@ export default function PostMap({ cityKey, location, type, focus, onTap }) {
 
   // Move to the other city when the toggle changes
   useEffect(() => {
-    const c = CITIES[cityKey]
-    map.current?.flyTo(c.center, 14, { duration: 1 })
+    if (shownCity.current === cityKey) return // just opened: keep the view (it may be on a placed pin)
+    shownCity.current = cityKey
+    map.current?.flyTo(CITIES[cityKey].center, 14, { duration: 1 })
   }, [cityKey])
 
   // Move to a searched place (taps on the map don't re-centre it)

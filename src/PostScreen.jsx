@@ -13,9 +13,9 @@ function FieldError({ id, children }) {
   return <p id={id} className="field-error" role="alert">{children}</p>
 }
 
-export default function PostScreen({ cityKey, onCityChange, requireUser, onSubmit, onGoMap }) {
+export default function PostScreen({ cityKey, initialPin, onCityChange, requireUser, onSubmit, onGoMap }) {
   const [form, setForm] = useState(EMPTY)
-  const [location, setLocation] = useState(null) // [lat, lon]
+  const [location, setLocation] = useState(initialPin ?? null) // [lat, lon]
   const [place, setPlace] = useState({ status: 'idle', name: null }) // idle | loading | done | failed
   const [mapMsg, setMapMsg] = useState('')
   const [mapFocus, setMapFocus] = useState(null) // where the small map should move to after a search
