@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import PlaceSearch from './PlaceSearch.jsx'
 import PostMap from './PostMap.jsx'
 import { reverseGeocode } from './nominatim.js'
 import { CITIES, STORY_TYPES, TAGS, TAG_GROUPS, PLACE_TYPES, TIMES_OF_DAY } from './data.js'
@@ -16,6 +17,8 @@ export default function PostScreen({ cityKey, onCityChange, requireUser, onSubmi
   const [location, setLocation] = useState(null) // [lat, lon]
   const [place, setPlace] = useState({ status: 'idle', name: null }) // idle | loading | done | failed
   const [mapMsg, setMapMsg] = useState('')
+  const [mapFocus, setMapFocus] = useState(null) // where the small map should move to after a search
+  const nameKnown = useRef(false) // true when a search result already gave us the place name
   const [errors, setErrors] = useState({})
   const [moreOpen, setMoreOpen] = useState(false)
   const [sent, setSent] = useState(false)
@@ -30,6 +33,7 @@ export default function PostScreen({ cityKey, onCityChange, requireUser, onSubmi
   const changeCity = (key) => {
     onCityChange(key)
     setLocation(null) // an old pin would be in the other city
+    setMapFocus(null)
     setMapMsg('')
   }
 
@@ -40,13 +44,28 @@ export default function PostScreen({ cityKey, onCityChange, requireUser, onSubmi
     }
     setMapMsg('')
     clearError('pin')
+    nameKnown.current = false
     setPlace({ status: 'idle', name: null }) // forget the old pin's name
     setLocation([latlng.lat, latlng.lng])
+  }
+
+  // A search result: same inside-the-city check as a tap, but we already know its name
+  const handlePick = (result) => {
+    const [lat, lon] = result.position
+    if (!L.latLngBounds(city.bounds).contains([lat, lon])) {
+      setMapMsg(`That place is outside ${city.name}. Try another.`)
+      return
+    }
+    handleTap(L.latLng(lat, lon))
+    nameKnown.current = true
+    setPlace({ status: 'done', name: `${result.name}, ${city.name}` })
+    setMapFocus([lat, lon])
   }
 
   // Look up the place name once the pin has stayed put for a moment
   useEffect(() => {
     if (!location) return
+    if (nameKnown.current) return // picked from search, so no lookup needed
     const ctrl = new AbortController()
     const timer = setTimeout(() => {
       setPlace({ status: 'loading', name: null })
@@ -143,9 +162,10 @@ export default function PostScreen({ cityKey, onCityChange, requireUser, onSubmi
         {/* 1. Pin */}
         <section className="field">
           <h2 className="label" id="pin-label">Where did it happen?</h2>
-          <p className="hint">Tap the map to drop a pin. Pins only work inside {city.name}.</p>
+          <p className="hint">Search for the place, or tap the map to drop a pin. Pins only work inside {city.name}.</p>
+          <PlaceSearch key={cityKey} cityKey={cityKey} onPick={handlePick} />
           <div id="field-pin" tabIndex={-1} aria-labelledby="pin-label" aria-describedby="pin-error">
-            <PostMap cityKey={cityKey} location={location} type={form.type} onTap={handleTap} />
+            <PostMap cityKey={cityKey} location={location} type={form.type} focus={mapFocus} onTap={handleTap} />
           </div>
           {mapMsg && <p className="field-error" role="status">{mapMsg}</p>}
           {location && (

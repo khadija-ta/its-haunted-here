@@ -14,8 +14,7 @@ export default function PlaceSearch({ cityKey, onPick, onClear }) {
   useEffect(() => () => running.current?.abort(), [])
 
   // Runs only when Search / Enter is pressed (Nominatim forbids search-as-you-type)
-  const submit = (e) => {
-    e.preventDefault()
+  const submit = () => {
     if (!query.trim()) return
     stop()
     const ctrl = new AbortController()
@@ -42,7 +41,7 @@ export default function PlaceSearch({ cityKey, onPick, onClear }) {
 
   return (
     <div className="search" onKeyDown={(e) => e.key === 'Escape' && reset()}>
-      <form className="search-row" role="search" onSubmit={submit}>
+      <div className="search-row" role="search">
         <label htmlFor="place-search" className="sr-only">Search for a place in {city.name}</label>
         <input
           id="place-search" type="search" enterKeyHint="search" autoComplete="off" value={query}
@@ -50,11 +49,18 @@ export default function PlaceSearch({ cityKey, onPick, onClear }) {
           onChange={(e) => {
             setQuery(e.target.value)
             reset()
-            if (!e.target.value) onClear()
+            if (!e.target.value) onClear?.()
+          }}
+          onKeyDown={(e) => {
+            // Enter searches. preventDefault stops an outer form (the Post screen) from submitting.
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              submit()
+            }
           }}
         />
-        <button type="submit" className="search-go" disabled={status === 'loading'}>Search</button>
-      </form>
+        <button type="button" className="search-go" disabled={status === 'loading'} onClick={submit}>Search</button>
+      </div>
       <div aria-live="polite">
         {status === 'loading' && <p className="search-msg">Searching…</p>}
         {status === 'failed' && <p className="search-msg">Search didn’t work. Check your connection and try again.</p>}

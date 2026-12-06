@@ -47,7 +47,7 @@ If you change `.env`, stop the app (Ctrl+C) and run `npm run dev` again. You nee
 - **Map:** Ann Arbor / Lahore toggle, pins for approved stories from the database, and a legend.
 - **Place search:** type a place and press Enter or **Search** to see up to 5 places in the selected city (Nominatim, following its [usage policy](https://operations.osmfoundation.org/policies/nominatim/), which forbids search-as-you-type).
 - **Story sheet:** tap a pin to read its story. Lahore stories show Urdu tag labels.
-- **Post a story:** tap **+**, drop a pin inside the city, fill in the form and send it for review. It is saved as pending and stays off the map until approved. The place name under the map comes from Nominatim (OpenStreetMap).
+- **Post a story:** tap **+**, search for the place (or tap the small map) to drop a pin inside the city, fill in the form and send it for review. It is saved as pending and stays off the map until approved. The place name under the map comes from Nominatim (OpenStreetMap).
 
 - **Moderator queue:** each city's moderator approves or rejects (with a reason) pending and reported stories. Reported stories stay on the map until the moderator decides.
 - **Reactions:** upvote and "This happened to me too" (encounters only) count once per account and can be undone. Save keeps a private list. Report asks for a reason, once per person per story.
