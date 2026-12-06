@@ -23,7 +23,7 @@ A mobile-first website for discovering and sharing ghost stories and local legen
    Without these two keys the map has no stories, and accounts and posting don't work.
 
 ## Make someone a moderator
-1. They create an account on the site (**Profile**).
+1. They create an account on the site (**Profile** > **Create account**, with their email, a display name and a password).
 2. In Supabase **SQL Editor**, run this with their email and city (`ann-arbor` or `lahore`; one moderator per city):
 ```sql
 insert into public.moderators (user_id, city)
@@ -56,7 +56,7 @@ If you change `.env`, stop the app (Ctrl+C) and run `npm run dev` again. You nee
 - **Profile:** your stories marked Pending, Live or Rejected (with the moderator's reason), your saved stories, and sign out. Tap a live or saved story to open it on the map. The three-dot menu on each of your stories has **Delete**, with an inline “Yes, delete / Keep it” confirmation. You can only delete your own stories, and the database enforces that too.
 - **Locate me:** the target button asks for your location only when tapped, moves the map there with a pulsing dot and switches city if you're in Ann Arbor or Lahore. It needs the site to be on https (or localhost).
 - **Hotspots:** 3 or more approved personal encounters within about 100 m glow red on the map. Tap the glow to zoom in. The map checks for new approvals every minute.
-- **Accounts:** sign up and log in with email. Posting, voting, saving and reporting ask you to log in.
+- **Accounts:** log in with your **email and password**. On **Profile** (when logged out) you see Email and Password with a **Log in** button and a separate **Create account** button. Tapping Create account adds a **Display name** field (shown on your stories); "I have an account" switches back. No confirmation email is needed, so you are signed in straight away. The same form slides up as a sheet when you try to post, vote, save or report while logged out. Browsing never needs an account.
 
 ## Not built yet
 
@@ -69,7 +69,6 @@ If you change `.env`, stop the app (Ctrl+C) and run `npm run dev` again. You nee
 - `supabase/step4-moderation.sql`: moderator rules and reports
 - `supabase/step5-reactions.sql`: votes, saves and report reasons
 - `supabase/step6-delete.sql`: people can delete only their own stories
-- `seed-stories.md`: the seed stories as written, with notes (the site reads `supabase/seed-stories.sql`, not this file)
 - `src/hotspots.js`: finds the hotspots
 - `src/index.css`: colors, fonts and layout
 - `src/nominatim.js`: place search and place names

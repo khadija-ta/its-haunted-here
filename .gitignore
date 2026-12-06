@@ -27,3 +27,7 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Kept on my computer only, not on GitHub
+CLAUDE.md
+seed-stories.md
