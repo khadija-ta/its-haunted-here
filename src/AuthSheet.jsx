@@ -13,7 +13,7 @@ export default function AuthSheet({ onClose }) {
   const isNew = mode === 'signup'
 
   useEffect(() => {
-    emailInput.current?.focus()
+    emailInput.current?.focus({ preventScroll: true })
     // Esc closes this sheet only, not a story sheet underneath
     const onKey = (e) => {
       if (e.key !== 'Escape') return

@@ -12,7 +12,7 @@ export default function StorySheet({ story, state, requireUser, onToggle, onRepo
 
   // Move keyboard focus into the sheet, and let Esc close it
   useEffect(() => {
-    closeBtn.current?.focus()
+    closeBtn.current?.focus({ preventScroll: true })
     const onKey = (e) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)

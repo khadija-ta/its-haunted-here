@@ -26,7 +26,7 @@ button { font: inherit; cursor: pointer; }
   clip: rect(0 0 0 0); white-space: nowrap;
 }
 
-.app { position: relative; height: 100%; max-width: 100%; }
+.app { position: relative; height: 100%; max-width: 100%; overflow: hidden; }
 .map { position: absolute; inset: 0; background: var(--bg); z-index: 0; }
 
 /* Top area */
