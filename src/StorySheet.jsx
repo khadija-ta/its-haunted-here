@@ -18,18 +18,40 @@ export default function StorySheet({ story, state, requireUser, onToggle, onRepo
     return () => window.removeEventListener('keydown', onKey)
   }, [story.id, onClose])
 
-  // Drag the handle down to close
-  const onDown = (e) => {
-    startY.current = e.clientY
-    setDragging(true)
-    e.currentTarget.setPointerCapture(e.pointerId)
+  // Swipe down to close. On a phone you can start anywhere on the sheet, as long as the
+  // story text is scrolled to the top (otherwise swiping down just scrolls it back up).
+  const bodyRef = useRef(null)
+  const touch = useRef({ y: 0, ok: false })
+  const onTouchStart = (e) => {
+    const onHandle = e.target.closest('.sheet-handle-area')
+    touch.current = { y: e.touches[0].clientY, ok: Boolean(onHandle) || (bodyRef.current?.scrollTop ?? 0) <= 0 }
   }
-  const onMove = (e) => dragging && setDragY(Math.max(0, e.clientY - startY.current))
-  const onUp = () => {
+  const onTouchMove = (e) => {
+    const dy = e.touches[0].clientY - touch.current.y
+    if (!touch.current.ok) return
+    if (dy > 0) {
+      setDragging(true)
+      setDragY(dy)
+    } else if (!dragging) {
+      touch.current.ok = false // they're scrolling the story up, not closing it
+    }
+  }
+  const finishDrag = () => {
+    if (!dragging) return
     setDragging(false)
     if (dragY > 100) onClose()
     setDragY(0)
   }
+
+  // Mouse (laptop): drag the handle down
+  const onDown = (e) => {
+    if (e.pointerType !== 'mouse') return
+    startY.current = e.clientY
+    setDragging(true)
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+  const onMove = (e) => e.pointerType === 'mouse' && dragging && setDragY(Math.max(0, e.clientY - startY.current))
+  const onUp = (e) => e.pointerType === 'mouse' && finishDrag()
 
   const isEncounter = story.type === 'encounter'
 
@@ -39,6 +61,10 @@ export default function StorySheet({ story, state, requireUser, onToggle, onRepo
       role="dialog"
       aria-label="Story"
       style={{ transform: `translateY(${dragY}px)`, transition: dragging ? 'none' : undefined }}
+      onTouchStart={onTouchStart}
+      onTouchMove={onTouchMove}
+      onTouchEnd={finishDrag}
+      onTouchCancel={finishDrag}
     >
       <div
         className="sheet-handle-area"
@@ -53,7 +79,7 @@ export default function StorySheet({ story, state, requireUser, onToggle, onRepo
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
       </button>
 
-      <div className="sheet-body">
+      <div className="sheet-body" ref={bodyRef}>
         <span className={`badge badge-${story.type}`}>{STORY_TYPES[story.type].label}</span>
 
         <StoryTitle story={story} />
