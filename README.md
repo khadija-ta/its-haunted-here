@@ -52,10 +52,10 @@ If you change `.env`, stop the app (Ctrl+C) and run `npm run dev` again. You nee
 - **Moderator queue:** each city's moderator approves or rejects (with a reason) pending and reported stories. Reported stories stay on the map until the moderator decides.
 - **Reactions:** upvote and "This happened to me too" (encounters only) count once per account and can be undone. Save keeps a private list. Report asks for a reason, once per person per story.
 - **Profile:** your stories marked Pending, Live or Rejected (with the moderator's reason), your saved stories, and sign out. Tap a live or saved story to open it on the map.
+- **Locate me:** the target button asks for your location only when tapped, moves the map there with a pulsing dot and switches city if you're in Ann Arbor or Lahore. It needs the site to be on https (or localhost).
 - **Accounts:** sign up and log in with email. Posting, voting, saving and reporting ask you to log in.
 
 ## Not built yet
-- The locate-me button (it is there to look at, but does nothing).
 - Hotspots (shown in the legend only).
 
 ## Where things are

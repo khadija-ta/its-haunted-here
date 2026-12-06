@@ -24,3 +24,8 @@ export function pinIcon(pin) {
 export function searchIcon() {
   return L.divIcon({ className: '', html: '<div class="pin pin-search"></div>', iconSize: [24, 24], iconAnchor: [12, 12] })
 }
+
+// "You are here": a small pulsing ice-blue dot, unlike any story pin
+export function meIcon() {
+  return L.divIcon({ className: '', html: '<div class="me-dot"></div>', iconSize: [24, 24], iconAnchor: [12, 12] })
+}

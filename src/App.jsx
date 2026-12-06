@@ -7,6 +7,7 @@ import PostScreen from './PostScreen.jsx'
 import ProfileScreen from './ProfileScreen.jsx'
 import StorySheet from './StorySheet.jsx'
 import { CITIES } from './data.js'
+import { cityAt, getPosition } from './locate.js'
 import { createStory } from './stories.js'
 import { supabase } from './supabase.js'
 import { useModerator } from './useModerator.js'
@@ -72,6 +73,9 @@ export default function App() {
   }
   const [searchSpot, setSearchSpot] = useState(null) // temporary marker from search
   const clearSpot = useCallback(() => setSearchSpot(null), [])
+  const [me, setMe] = useState(null) // your position, once you've tapped the locate button
+  const [locating, setLocating] = useState(false)
+  const [locateMsg, setLocateMsg] = useState('')
   const [focus, setFocus] = useState(null) // where the map should open, e.g. from Profile
   const goTo = useCallback((next) => {
     setFocus(null)
@@ -85,6 +89,29 @@ export default function App() {
   const modCity = useModerator(userId, screen)
   const story = stories.find((s) => s.id === selectedId)
   const cityIsEmpty = !stories.some((s) => s.city === cityKey)
+  const locate = async () => {
+    if (locating) return
+    setSelectedId(null)
+    setLocateMsg('')
+    setLocating(true)
+    try {
+      const position = await getPosition()
+      const city = cityAt(position)
+      if (!city) {
+        setMe(null)
+        setLocateMsg(`You’re outside Ann Arbor and Lahore. Showing ${CITIES[cityKey].name} instead.`)
+      } else {
+        setSearchSpot(null)
+        setCityKey(city)
+        setMe(position)
+        setFocus(position)
+      }
+    } catch (error) {
+      setLocateMsg(error.message)
+    }
+    setLocating(false)
+  }
+
   const closeSheet = useCallback(() => setSelectedId(null), [])
   const openOnMap = (s) => {
     goTo('map')
@@ -97,13 +124,13 @@ export default function App() {
     <div className="app">
       {screen === 'map' && (
         <>
-          <MapView cityKey={cityKey} stories={stories} onSelect={setSelectedId} searchSpot={searchSpot} onMapTap={clearSpot} focus={focus} />
+          <MapView cityKey={cityKey} stories={stories} onSelect={setSelectedId} searchSpot={searchSpot} onMapTap={clearSpot} focus={focus} me={me} />
 
           <header className="top">
             <Logo onClick={closeSheet} />
             <div className="toggle" role="group" aria-label="Choose city">
               {Object.entries(CITIES).map(([key, city]) => (
-                <button key={key} aria-pressed={cityKey === key} onClick={() => { setSearchSpot(null); setFocus(null); setCityKey(key) }}>
+                <button key={key} aria-pressed={cityKey === key} onClick={() => { setSearchSpot(null); setFocus(null); setLocateMsg(''); setCityKey(key) }}>
                   {city.name}
                 </button>
               ))}
@@ -114,6 +141,12 @@ export default function App() {
               onPick={(spot) => { setSelectedId(null); setSearchSpot(spot) }}
               onClear={() => setSearchSpot(null)}
             />
+            {locateMsg && (
+              <div className="map-msg" role="status">
+                <span>{locateMsg}</span>
+                <button className="btn btn-link" onClick={() => setLocateMsg('')}>Dismiss</button>
+              </div>
+            )}
             {storyStatus === 'failed' && (
               <div className="map-msg" role="alert">
                 Couldn’t load stories. <button className="btn btn-link" onClick={retry}>Try again</button>
@@ -125,8 +158,12 @@ export default function App() {
           </header>
 
           <Legend />
-          <button className="locate" aria-label="Show my location">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5" /><circle cx="12" cy="12" r="7.5" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3" /></svg>
+          <button className="locate" aria-label={locating ? 'Finding your location' : 'Show my location'} aria-busy={locating} disabled={locating} onClick={locate}>
+            {locating ? (
+              <span className="spinner" aria-hidden="true" />
+            ) : (
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5" /><circle cx="12" cy="12" r="7.5" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3" /></svg>
+            )}
           </button>
           {story && (
             <StorySheet

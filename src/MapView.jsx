@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import { createDarkMap } from './basemap.js'
-import { pinIcon, searchIcon } from './pins.js'
+import { meIcon, pinIcon, searchIcon } from './pins.js'
 import { CITIES, STORY_TYPES } from './data.js'
 
-export default function MapView({ cityKey, stories, onSelect, searchSpot, onMapTap, focus }) {
+export default function MapView({ cityKey, stories, onSelect, searchSpot, onMapTap, focus, me }) {
   const mapEl = useRef(null)
   const map = useRef(null)
   const onSelectRef = useRef(onSelect)
@@ -51,6 +51,15 @@ export default function MapView({ cityKey, stories, onSelect, searchSpot, onMapT
   useEffect(() => {
     if (focus) map.current?.setView(focus, 17)
   }, [focus])
+
+  // Your location
+  useEffect(() => {
+    if (!map.current || !me) return
+    const marker = L.marker(me, { icon: meIcon(), interactive: false, keyboard: false, zIndexOffset: -500 }).addTo(map.current)
+    return () => {
+      marker.remove()
+    }
+  }, [me])
 
   // Drop a temporary marker on a searched place and move there.
   // It goes away when you tap the map, clear the search or switch city.
