@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import CloseButton from './CloseButton.jsx'
 import PlaceSearch from './PlaceSearch.jsx'
 import PostMap from './PostMap.jsx'
 import { reverseGeocode } from './nominatim.js'
@@ -149,7 +150,10 @@ export default function PostScreen({ cityKey, onCityChange, requireUser, onSubmi
   return (
     <main className="screen">
       <form className="screen-inner" onSubmit={submit} noValidate>
-        <h1 className="screen-title">Post a story</h1>
+        <div className="screen-head">
+          <h1 className="screen-title">Post a story</h1>
+          <CloseButton label="Close and go to the map" onClick={onGoMap} />
+        </div>
 
         <div className="toggle" role="group" aria-label="Choose city">
           {Object.entries(CITIES).map(([key, c]) => (

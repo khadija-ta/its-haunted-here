@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import CloseButton from './CloseButton.jsx'
 import { supabase } from './supabase.js'
 
 // Slides up from the bottom when someone tries to post, vote, save or report.
@@ -46,9 +47,7 @@ export default function AuthSheet({ onClose }) {
 
   return (
     <section className="auth-sheet" role="dialog" aria-labelledby="auth-title">
-      <button className="sheet-close" aria-label="Close sign in" onClick={onClose}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
-      </button>
+      <CloseButton className="sheet-close" label="Close sign in" onClick={onClose} />
       <h2 id="auth-title" className="auth-title">{isNew ? 'Create account' : 'Log in'}</h2>
       <p className="hint">You need an account to post, vote, save or report. Browsing is open to everyone.</p>
       <form onSubmit={submit} noValidate>

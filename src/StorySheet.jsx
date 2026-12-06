@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import CloseButton from './CloseButton.jsx'
 import ReportForm from './ReportForm.jsx'
 import { StoryBody, StoryTitle } from './StoryParts.jsx'
 import { STORY_TYPES } from './data.js'
@@ -6,6 +7,7 @@ import { STORY_TYPES } from './data.js'
 export default function StorySheet({ story, state, requireUser, onToggle, onReport, onClose }) {
   const [reporting, setReporting] = useState(false)
   const closeBtn = useRef(null)
+  const bodyRef = useRef(null)
   const [dragY, setDragY] = useState(0)
   const [dragging, setDragging] = useState(false)
   const startY = useRef(0)
@@ -18,9 +20,8 @@ export default function StorySheet({ story, state, requireUser, onToggle, onRepo
     return () => window.removeEventListener('keydown', onKey)
   }, [story.id, onClose])
 
-  // Swipe down to close. On a phone you can start anywhere on the sheet, as long as the
-  // story text is scrolled to the top (otherwise swiping down just scrolls it back up).
-  const bodyRef = useRef(null)
+  // Swipe down to close. On a phone you can start anywhere on the sheet, as long as the story
+  // text is scrolled to the top (otherwise swiping down just scrolls it back up).
   const touch = useRef({ y: 0, ok: false })
   const onTouchStart = (e) => {
     const onHandle = e.target.closest('.sheet-handle-area')
@@ -75,9 +76,7 @@ export default function StorySheet({ story, state, requireUser, onToggle, onRepo
       >
         <div className="sheet-handle" aria-hidden="true" />
       </div>
-      <button ref={closeBtn} className="sheet-close" aria-label="Close story" onClick={onClose}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
-      </button>
+      <CloseButton buttonRef={closeBtn} className="sheet-close" label="Close story" onClick={onClose} />
 
       <div className="sheet-body" ref={bodyRef}>
         <span className={`badge badge-${story.type}`}>{STORY_TYPES[story.type].label}</span>

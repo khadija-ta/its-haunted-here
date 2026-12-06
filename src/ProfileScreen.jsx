@@ -1,12 +1,16 @@
+import CloseButton from './CloseButton.jsx'
 import ProfileLists from './ProfileLists.jsx'
 import { CITIES } from './data.js'
 import { supabase } from './supabase.js'
 
-export default function ProfileScreen({ session, modCity, onSignIn, onOpenQueue, onOpenStory, onPost, onExplore }) {
+export default function ProfileScreen({ session, modCity, onSignIn, onOpenQueue, onOpenStory, onPost, onExplore, onClose }) {
   return (
     <main className="screen">
       <div className="screen-inner">
-        <h1 className="screen-title">Profile</h1>
+        <div className="screen-head">
+          <h1 className="screen-title">Profile</h1>
+          <CloseButton label="Close profile and go to the map" onClick={onClose} />
+        </div>
         {!supabase && <p className="hint">Accounts aren’t set up yet.</p>}
         {supabase && !session && (
           <>

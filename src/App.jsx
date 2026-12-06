@@ -203,7 +203,7 @@ export default function App() {
       {(screen === 'profile' || (screen === 'queue' && !modCity)) && (
         <ProfileScreen
           session={session} modCity={modCity} onSignIn={() => setAuthOpen(true)} onOpenQueue={() => goTo('queue')}
-          onOpenStory={openOnMap} onPost={() => goTo('post')} onExplore={() => goTo('map')}
+          onOpenStory={openOnMap} onPost={() => goTo('post')} onExplore={() => goTo('map')} onClose={() => goTo('map')}
         />
       )}
       {screen === 'queue' && modCity && <ModeratorQueue city={modCity} onBack={() => goTo('profile')} />}
