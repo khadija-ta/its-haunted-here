@@ -299,6 +299,8 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .card-confirm { margin: 0 16px 14px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 14px; }
 .card-confirm p { margin: 0 0 4px; }
 .btn-delete { border-color: var(--red-text); color: var(--red-text); }
+.queue-confirm { margin: 14px 0 0; }
+.toggle[aria-label='Queue'] button { white-space: nowrap; padding-left: 8px; padding-right: 8px; font-size: 14px; }
 .btn:disabled { opacity: 0.6; cursor: default; }
 .card-meta { color: var(--muted); font-size: 13px; }
 .card-open { color: var(--ice); font-size: 14px; margin-top: 8px; }

@@ -16,7 +16,8 @@ A mobile-first website for discovering and sharing ghost stories and local legen
    - In a new query, paste all of `supabase/step4-moderation.sql` and click **Run** (moderator queue and reports).
    - In a new query, paste all of `supabase/step5-reactions.sql` and click **Run** (votes, saves and report reasons).
    - In a new query, paste all of `supabase/step6-delete.sql` and click **Run** (lets people delete their own stories).
-   - In a new query, paste all of `supabase/seed-stories.sql` and click **Run**. This adds the 20 seed stories (9 Ann Arbor, 11 Lahore) and their source links. Run it before opening the site: the site now reads the new `place_in_title`, `source_label` and `source_url` columns it creates. It is safe to run again (it replaces the seed stories, never people's own stories).
+   - In a new query, paste all of `supabase/step7-moderator-delete.sql` and click **Run** (lets a moderator delete stories in their own city).
+   - In a new query, paste all of `supabase/seed-stories.sql` and click **Run**. This adds the 28 seed stories (17 Ann Arbor, 11 Lahore). It is safe to run again: it only adds stories that are missing, and never touches stories people posted.
    - In **Authentication**, open the Email sign-in provider settings and turn **Confirm email** off.
    - Copy the project URL and the publishable (anon) key into `.env` as `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Never use the secret / service_role key.
 
@@ -51,7 +52,7 @@ If you change `.env`, stop the app (Ctrl+C) and run `npm run dev` again. You nee
 - **Start a story from the map:** press and hold the map (phone) or double-click it (laptop) to open Post a story with the pin already there. Pinch and double-tap zoom still work on a phone.
 - **Post a story:** tap **+**, search for the place (or tap the small map) to drop a pin inside the city, fill in the form and send it for review. It is saved as pending and stays off the map until approved. The place name under the map comes from Nominatim (OpenStreetMap).
 
-- **Moderator queue:** each city's moderator approves or rejects (with a reason) pending and reported stories. Reported stories stay on the map until the moderator decides.
+- **Moderator queue:** each city's moderator approves or rejects (with a reason) pending and reported stories. Reported stories stay on the map until the moderator decides. The **Live** tab lists every approved story in the city, and a moderator can **Delete** one there or from the Reported tab (with an inline confirmation). Moderators can never delete stories in the other city.
 - **Reactions:** upvote and "This happened to me too" (encounters only) count once per account and can be undone. Save keeps a private list. Report asks for a reason, once per person per story.
 - **Profile:** your stories marked Pending, Live or Rejected (with the moderator's reason), your saved stories, and sign out. Tap a live or saved story to open it on the map. The three-dot menu on each of your stories has **Delete**, with an inline “Yes, delete / Keep it” confirmation. You can only delete your own stories, and the database enforces that too.
 - **Locate me:** the target button asks for your location only when tapped, moves the map there with a pulsing dot and switches city if you're in Ann Arbor or Lahore. It needs the site to be on https (or localhost).
@@ -65,10 +66,11 @@ If you change `.env`, stop the app (Ctrl+C) and run `npm run dev` again. You nee
 - `src/stories.js`: reading and saving stories
 - `src/App.jsx`: screens and the bottom tab bar
 - `supabase/setup.sql`: database tables and privacy rules
-- `supabase/seed-stories.sql`: the 20 seed stories, plus the optional source fields
+- `supabase/seed-stories.sql`: the 28 seed stories, plus the optional source and author fields
 - `supabase/step4-moderation.sql`: moderator rules and reports
 - `supabase/step5-reactions.sql`: votes, saves and report reasons
 - `supabase/step6-delete.sql`: people can delete only their own stories
+- `supabase/step7-moderator-delete.sql`: moderators can also delete stories in their own city
 - `src/hotspots.js`: finds the hotspots
 - `src/index.css`: colors, fonts and layout
 - `src/nominatim.js`: place search and place names

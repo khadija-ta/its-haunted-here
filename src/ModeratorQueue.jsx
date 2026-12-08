@@ -2,11 +2,13 @@ import { useCallback, useEffect, useState } from 'react'
 import { StoryBody, StoryTitle } from './StoryParts.jsx'
 import { fetchQueue, moderate } from './moderation.js'
 import { CITIES, STORY_TYPES } from './data.js'
+import { deleteStory } from './stories.js'
 
-const TABS = { pending: 'Pending', reported: 'Reported' }
+const TABS = { pending: 'Pending', reported: 'Reported', live: 'Live' }
 
-function QueueCard({ story, onDecide }) {
+function QueueCard({ story, onDecide, onDelete, canDecide, canDelete }) {
   const [rejecting, setRejecting] = useState(false)
+  const [deleting, setDeleting] = useState(false) // asking "are you sure?"
   const [reason, setReason] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -20,6 +22,17 @@ function QueueCard({ story, onDecide }) {
       await onDecide(story, decision, reason.trim() || null)
     } catch {
       setError('That didn’t go through. Please try again.')
+      setBusy(false)
+    }
+  }
+
+  const remove = async () => {
+    setBusy(true)
+    setError('')
+    try {
+      await onDelete(story)
+    } catch {
+      setError('Couldn’t delete that. Please try again.')
       setBusy(false)
     }
   }
@@ -43,10 +56,19 @@ function QueueCard({ story, onDecide }) {
         </a>
       </p>
 
-      {!rejecting ? (
+      {deleting ? (
+        <div className="card-confirm queue-confirm">
+          <p><strong>Delete this story?</strong> It will be removed for good, along with its votes, saves and reports.</p>
+          <div className="actions">
+            <button className="btn btn-delete" disabled={busy} onClick={remove}>{busy ? 'Deleting…' : 'Yes, delete'}</button>
+            <button className="btn btn-outline" disabled={busy} onClick={() => { setDeleting(false); setError('') }}>Keep it</button>
+          </div>
+        </div>
+      ) : !rejecting ? (
         <div className="actions">
-          <button className="btn btn-main" disabled={busy} onClick={() => decide('live')}>Approve</button>
-          <button className="btn btn-outline" disabled={busy} onClick={() => setRejecting(true)}>Reject</button>
+          {canDecide && <button className="btn btn-main" disabled={busy} onClick={() => decide('live')}>Approve</button>}
+          {canDecide && <button className="btn btn-outline" disabled={busy} onClick={() => setRejecting(true)}>Reject</button>}
+          {canDelete && <button className="btn btn-delete" disabled={busy} onClick={() => setDeleting(true)}>Delete</button>}
         </div>
       ) : (
         <div>
@@ -86,6 +108,12 @@ export default function ModeratorQueue({ city, onBack }) {
     await load()
   }
 
+  const remove = async (story) => {
+    await deleteStory(story.id)
+    setNote('Deleted. It’s gone from the map.')
+    await load()
+  }
+
   const list = queue?.[tab] ?? []
 
   return (
@@ -111,9 +139,10 @@ export default function ModeratorQueue({ city, onBack }) {
           </p>
         )}
         {!queue && !failed && <p className="hint">Loading…</p>}
-        {queue && list.length === 0 && <p className="coming-soon">Nothing waiting</p>}
+        {queue && list.length === 0 && <p className="coming-soon">{tab === 'live' ? 'No stories yet' : 'Nothing waiting'}</p>}
         {tab === 'reported' && list.length > 0 && <p className="hint">Approve keeps a story on the map and closes its reports.</p>}
-        {list.map((story) => <QueueCard key={`${tab}-${story.id}`} story={story} onDecide={decide} />)}
+        {tab === 'live' && list.length > 0 && <p className="hint">Every approved story in {CITIES[city].name}, newest first. Deleting is permanent.</p>}
+        {list.map((story) => <QueueCard key={`${tab}-${story.id}`} story={story} onDecide={decide} onDelete={remove} canDecide={tab !== 'live'} canDelete={tab !== 'pending'} />)}
       </div>
     </main>
   )
